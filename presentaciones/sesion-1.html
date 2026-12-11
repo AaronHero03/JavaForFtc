@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sesión 1 · Repaso de Java y POO</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+
+  <header class="deck-header">
+    <a class="deck-brand" href="index.html">
+      <span class="dot"></span>
+      <span>Sesión 1 · Java y POO</span>
+    </a>
+    <span class="deck-section-label" id="section-label"></span>
+  </header>
+
+  <main class="deck">
+
+    <!-- 1. Portada -->
+    <section class="slide slide--cover" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Fase 1 · Sin robot todavía</p>
+        <h1>Repaso de Java y Programación Orientada a Objetos</h1>
+        <p class="lead">Empezamos desde las bases de Java en Android Studio y aprendemos a organizar el código en piezas limpias que luego usaremos en el robot real.</p>
+        <div class="cover-meta">
+          <span class="pill pill--accent">Sesión 1 de 4 · 6 horas</span>
+          <span class="pill">Android Studio</span>
+          <span class="pill">Pruebas en consola</span>
+          <span class="pill">Pedro Pathing 3.0.x</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Agenda -->
+    <section class="slide" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Plan de hoy</p>
+        <h2>¿Qué vamos a ver?</h2>
+        <p>No hace falta memorizar todo: la meta es entender cada idea y usarla al menos una vez.</p>
+        <table>
+          <thead>
+            <tr><th>Bloque</th><th>Tema</th><th>Tiempo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1.1</strong></td><td>Android Studio, Quickstart de Pedro y Git</td><td>45 min</td></tr>
+            <tr><td><strong>1.2</strong></td><td>Repaso de Java: variables, condiciones, ciclos y métodos</td><td>1 h 30 min</td></tr>
+            <tr><td><strong>1.3</strong></td><td>POO básica: clases, objetos y proteger datos</td><td>1 h 30 min</td></tr>
+            <tr><td><strong>1.4</strong></td><td>POO para el robot: composición, herencia, interfaces y enums</td><td>1 h 15 min</td></tr>
+            <tr><td><strong>1.5</strong></td><td>Práctica en consola y entrega en Git</td><td>1 h 00 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Separador 1.1 -->
+    <section class="slide slide--section" data-section="1.1 Entorno">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 1.1 · 45 MIN</span>
+        <h1>Preparamos nuestras herramientas</h1>
+        <p class="lead">Android Studio, el proyecto base de Pedro Pathing y lo básico de Git para trabajar en equipo.</p>
+      </div>
+    </section>
+
+    <!-- 4. Android Studio y estructura FTC -->
+    <section class="slide" data-section="1.1 Entorno">
+      <div class="slide-inner">
+        <p class="eyebrow">Android Studio</p>
+        <h2>¿Dónde va nuestro código?</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Usamos <strong>Android Studio desde hoy</strong> para acostumbrarnos al programa que usamos en competencia.</li>
+              <li><code>FtcRobotController</code> es el código base de FTC: <strong>casi nunca lo tocamos</strong>.</li>
+              <li><code>TeamCode</code> es nuestra carpeta: aquí guardamos todo lo que programemos.</li>
+              <li>En esta primera fase probaremos código en consola con <code>main</code>, sin conectar el robot.</li>
+            </ul>
+          </div>
+          <div class="diagram-box">
+            <svg viewBox="0 0 420 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="16" y="14" width="388" height="242" rx="8" fill="#fafaf9" stroke="#e4e4e7"/>
+              <rect x="34" y="30" width="170" height="32" rx="6" fill="#18181b"/>
+              <text x="48" y="51" fill="#ffffff" font-family="monospace" font-size="13" font-weight="600">PedroQuickstart/</text>
+              <line x1="56" y1="62" x2="56" y2="225" stroke="#d4d4d8" stroke-width="1.5"/>
+              <line x1="56" y1="90" x2="88" y2="90" stroke="#d4d4d8" stroke-width="1.5"/>
+              <rect x="88" y="74" width="180" height="32" rx="6" fill="#f4f4f5" stroke="#d4d4d8"/>
+              <text x="100" y="94" fill="#52525b" font-family="monospace" font-size="12">FtcRobotController/</text>
+              <text x="278" y="94" fill="#a1a1aa" font-family="sans-serif" font-size="11">No tocar</text>
+
+              <line x1="56" y1="140" x2="88" y2="140" stroke="#ea580c" stroke-width="1.8"/>
+              <rect x="88" y="124" width="140" height="32" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+              <text x="102" y="144" fill="#ea580c" font-family="monospace" font-size="12" font-weight="700">TeamCode/</text>
+              <text x="238" y="144" fill="#ea580c" font-family="sans-serif" font-size="11" font-weight="600">Tu código aquí</text>
+
+              <line x1="112" y1="156" x2="112" y2="232" stroke="#fed7aa" stroke-width="1.5"/>
+              <line x1="112" y1="184" x2="140" y2="184" stroke="#fed7aa" stroke-width="1.5"/>
+              <rect x="140" y="168" width="235" height="28" rx="5" fill="#ffffff" stroke="#e4e4e7"/>
+              <text x="150" y="186" fill="#18181b" font-family="monospace" font-size="11">pedroPathing/ (calibración)</text>
+
+              <line x1="112" y1="224" x2="140" y2="224" stroke="#fed7aa" stroke-width="1.5"/>
+              <rect x="140" y="208" width="235" height="28" rx="5" fill="#ffffff" stroke="#e4e4e7"/>
+              <text x="150" y="226" fill="#18181b" font-family="monospace" font-size="11">practica/ (Fase 1 en consola)</text>
+            </svg>
+            <div class="diagram-caption">Así se ve el proyecto dentro de Android Studio</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Quickstart Pedro -->
+    <section class="slide" data-section="1.1 Entorno">
+      <div class="slide-inner">
+        <p class="eyebrow">Proyecto base</p>
+        <h2>¿Qué nos da el Quickstart de Pedro Pathing?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Ya instalado</span>
+            <h3>Librerías listas</h3>
+            <p>Trae el SDK de FTC, Pedro Pathing 3.0.x y las herramientas de gráficas sin tener que instalar nada a mano.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">Pruebas listas</span>
+            <h3>Tuners incluidos</h3>
+            <p>Incluye programas de calibración que usaremos en la Sesión 4 para ajustar el robot.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">Buen orden</span>
+            <h3>Todo en su lugar</h3>
+            <p>Separa las medidas del robot del resto del código para que sea fácil de leer.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Primer paso:</strong> Descarga el Quickstart, ábrelo en Android Studio y espera a que termine <strong>Gradle Sync</strong> sin errores.
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Git esencial -->
+    <section class="slide" data-section="1.1 Entorno">
+      <div class="slide-inner">
+        <p class="eyebrow">Guardar cambios</p>
+        <h2>Git básico para no perder código</h2>
+        <div class="diagram-box" style="margin-bottom: 16px;">
+          <svg viewBox="0 0 820 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="28" width="160" height="68" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
+            <text x="96" y="56" text-anchor="middle" fill="#18181b" font-family="sans-serif" font-size="13" font-weight="600">Tu computadora</text>
+            <text x="96" y="76" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="11">archivos editados</text>
+
+            <path d="M176 62 H234" stroke="#ea580c" stroke-width="2"/>
+            <polygon points="234,57 244,62 234,67" fill="#ea580c"/>
+            <text x="208" y="48" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11" font-weight="600">git add</text>
+
+            <rect x="246" y="28" width="150" height="68" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+            <text x="321" y="56" text-anchor="middle" fill="#18181b" font-family="sans-serif" font-size="13" font-weight="600">Lista para guardar</text>
+            <text x="321" y="76" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="11">staging</text>
+
+            <path d="M396 62 H464" stroke="#ea580c" stroke-width="2"/>
+            <polygon points="464,57 474,62 464,67" fill="#ea580c"/>
+            <text x="434" y="48" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11" font-weight="600">git commit</text>
+
+            <rect x="476" y="28" width="150" height="68" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
+            <text x="551" y="56" text-anchor="middle" fill="#18181b" font-family="sans-serif" font-size="13" font-weight="600">Historial local</text>
+            <text x="551" y="76" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="11">punto guardado</text>
+
+            <path d="M626 62 H684" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="684,57 694,62 684,67" fill="#2563eb"/>
+            <text x="658" y="48" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="11" font-weight="600">git push</text>
+
+            <rect x="696" y="28" width="110" height="68" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+            <text x="751" y="56" text-anchor="middle" fill="#18181b" font-family="sans-serif" font-size="13" font-weight="600">GitHub</text>
+            <text x="751" y="76" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="11">en la nube</text>
+          </svg>
+        </div>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>Comandos de todos los días</span></div>
+          <pre><code>git checkout -b sesion1/tu-nombre
+git status
+git add .
+git commit -m "Agrega Pose y MotorSimulado"
+git push -u origin sesion1/tu-nombre</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Separador 1.2 -->
+    <section class="slide slide--section" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 1.2 · 1 H 30 MIN</span>
+        <h1>Repaso rápido de Java</h1>
+        <p class="lead">Variables, números, decisiones, ciclos, métodos y listas: lo que vas a escribir todos los días.</p>
+      </div>
+    </section>
+
+    <!-- 8. Tipos de datos -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Guardar datos</p>
+        <h2>Los tipos de datos que más usamos</h2>
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead><tr><th>Tipo</th><th>¿Para qué sirve en el robot?</th></tr></thead>
+              <tbody>
+                <tr><td><code>int</code></td><td>Números enteros: ticks del encoder, contadores</td></tr>
+                <tr><td><code>long</code></td><td>Números muy grandes: tiempo en nanosegundos</td></tr>
+                <tr><td><code>double</code></td><td>Decimales: potencia (<code>-1.0</code> a <code>1.0</code>), pulgadas, ángulos</td></tr>
+                <tr><td><code>boolean</code></td><td>Verdadero o falso: botones, sensores de tope</td></tr>
+                <tr><td><code>String</code></td><td>Texto: nombres de motores y mensajes en pantalla</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Variables.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">int ticksEncoder = 1240;
+long inicioNs = System.nanoTime();
+double potencia = 0.75;        // entre -1.0 y 1.0
+double anguloRad = Math.PI / 2;
+boolean botonA = true;
+String nombreMotor = "motorElevador";
+
+String msg = String.format(
+    "%s -> ticks: %d | pot: %.2f",
+    nombreMotor, ticksEncoder, potencia
+);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Constantes y casting -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Evitar errores tontos</p>
+        <h2>Constantes (<code>final</code>) y divisiones con decimales</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Si un número nunca cambia, ponle nombre con <code>static final</code> en MAYÚSCULAS. Así sabes qué significa ese número meses después.</li>
+              <li><strong>Ojo con dividir enteros:</strong> en Java, <code>1 / 2</code> da <code>0</code>, no <code>0.5</code>.</li>
+              <li>Para conservar decimales, al menos uno de los dos números debe ser <code>double</code>.</li>
+            </ul>
+            <div class="callout">
+              <strong>Truco fácil:</strong> En medidas y fórmulas del robot, escribe <code>1.0</code> en lugar de <code>1</code>.
+            </div>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>ConstantesYDivision.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public static final double TICKS_POR_REV = 537.7;
+public static final int LIMITE_MAX_TICKS = 1400;
+
+// Cuidado con dividir int entre int:
+int a = 1, b = 2;
+double mal   = a / b;          // 0.0  (perdió el .5)
+double bien  = (double) a / b; // 0.5
+double bien2 = 1.0 / 2;        // 0.5
+
+// Convertir decimal a entero redondeando:
+int ticks = (int) Math.round(123.7); // 124</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Operadores y Math -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Cuentas útiles</p>
+        <h2>Condiciones rápidas y trucos de <code>Math</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Con <code>&amp;&amp;</code> (Y) y <code>||</code> (O) combinas varias condiciones. Si la primera ya decide el resultado, Java ni revisa la segunda.</li>
+              <li><strong>Limitar valores (clamp):</strong> asegura que una potencia nunca se pase de <code>-1.0</code> a <code>1.0</code>.</li>
+              <li><code>Math.hypot(dx, dy)</code> saca la distancia entre dos puntos en una sola línea.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>TrucosMath.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">double potenciaCruda = 1.45;
+
+// Dejar la potencia dentro de [-1.0, 1.0]
+double potencia = Math.max(-1.0, Math.min(1.0, potenciaCruda));
+
+// Distancia entre dos puntos
+double distancia = Math.hypot(x2 - x1, y2 - y1);
+
+// ¿Ya estamos suficientemente cerca?
+double error = objetivo - actual;
+boolean llego = Math.abs(error) <= 15.0;
+
+// Coseno del ángulo (Java usa radianes)
+double ff = 0.12 * Math.cos(Math.toRadians(anguloGrados));</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Condicionales y guard clauses -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Tomar decisiones</p>
+        <h2><code>if</code> claros: sal temprano en lugar de anidar</h2>
+        <div class="grid-2">
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Difícil de leer</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">void moverElevador(boolean encendido, int ticks) {
+    if (encendido) {
+        if (ticks >= 0) {
+            if (ticks <= 1400) {
+                aplicarObjetivo(ticks);
+            }
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Mucho más limpio</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">void moverElevador(boolean encendido, int ticks) {
+    if (!encendido) return;
+    if (ticks < 0 || ticks > 1400) return;
+
+    aplicarObjetivo(ticks);
+}
+
+// Forma corta para elegir entre dos valores:
+double signo = invertido ? -1.0 : 1.0;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Switch -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Varias opciones</p>
+        <h2>Usar <code>switch</code> cuando hay varios casos</h2>
+        <div class="grid-2">
+          <div>
+            <p>Si una variable puede tener 3, 4 o más opciones fijas (como el modo de manejo o el estado de la garra), <code>switch</code> se lee mucho mejor que muchos <code>else if</code>.</p>
+            <ul>
+              <li>En el <code>switch</code> clásico, <strong>no olvides <code>break</code></strong> al final de cada caso.</li>
+              <li>En la versión moderna con flecha (<code>-&gt;</code>) ya no hace falta poner <code>break</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>SwitchEjemplo.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Forma clásica (la veremos mucho en FSM):
+switch (modo) {
+    case "LENTO":
+        escala = 0.4;
+        break;
+    case "NORMAL":
+        escala = 1.0;
+        break;
+    default:
+        escala = 0.0;
+        break;
+}
+
+// Forma moderna (más corta):
+double escala2 = switch (modo) {
+    case "LENTO"  -> 0.4;
+    case "NORMAL" -> 1.0;
+    default       -> 0.0;
+};</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Ciclos -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Repetir acciones</p>
+        <h2>Ciclos: <code>for</code>, <code>for-each</code> y <code>while</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong><code>for</code>:</strong> cuando sabes cuántas vueltas quieres dar (ej. simular 10 pasos).</li>
+              <li><strong><code>for-each</code>:</strong> cuando quieres pasar por cada elemento de una lista sin preocuparte por índices.</li>
+              <li><strong><code>while</code>:</strong> cuando repites algo mientras se cumpla una condición.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Ciclos.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// 1. for: 10 pasos de 0.1 segundos
+for (int paso = 0; paso < 10; paso++) {
+    motor.actualizar(0.1);
+}
+
+// 2. for-each: actualizar cada mecanismo de la lista
+for (Mecanismo m : mecanismos) {
+    m.actualizar(dt);
+}
+
+// 3. while: avanzar mientras el tiempo sea menor a 2 s
+double tiempo = 0.0;
+while (tiempo < 2.0) {
+    tiempo += 0.02;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Advertencia ciclos bloqueantes -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Regla clave de robótica</p>
+        <h2>Ojo: un <code>while</code> puede congelar tu robot</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="20" y="28" fill="#dc2626" font-family="sans-serif" font-size="13" font-weight="700">BLOQUEANTE (Todo se queda esperando)</text>
+            <rect x="20" y="40" width="210" height="44" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+            <text x="125" y="67" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="12">while (!elevadorLlego)</text>
+            <path d="M230 62 H285" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="285" y="40" width="230" height="44" rx="6" fill="#f4f4f5" stroke="#e4e4e7"/>
+            <text x="400" y="67" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="12">Chasis y garra congelados</text>
+            <rect x="535" y="40" width="260" height="44" rx="6" fill="#f4f4f5" stroke="#e4e4e7"/>
+            <text x="665" y="67" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="12">El control no responde</text>
+
+            <text x="20" y="126" fill="#16a34a" font-family="sans-serif" font-size="13" font-weight="700">NO BLOQUEANTE (Vueltas rápidas · Todo avanza al mismo tiempo)</text>
+            <rect x="20" y="138" width="165" height="46" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+            <text x="102" y="166" text-anchor="middle" fill="#166534" font-family="monospace" font-size="12">leerSensores()</text>
+            <path d="M185 161 H218" stroke="#16a34a" stroke-width="1.8"/>
+            <polygon points="218,156 227,161 218,166" fill="#16a34a"/>
+
+            <rect x="228" y="138" width="175" height="46" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+            <text x="315" y="166" text-anchor="middle" fill="#166534" font-family="monospace" font-size="12">elevador.update()</text>
+            <path d="M403 161 H436" stroke="#16a34a" stroke-width="1.8"/>
+            <polygon points="436,156 445,161 436,166" fill="#16a34a"/>
+
+            <rect x="446" y="138" width="160" height="46" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+            <text x="526" y="166" text-anchor="middle" fill="#166534" font-family="monospace" font-size="12">garra.update()</text>
+            <path d="M606 161 H639" stroke="#16a34a" stroke-width="1.8"/>
+            <polygon points="639,156 648,161 639,166" fill="#16a34a"/>
+
+            <rect x="649" y="138" width="146" height="46" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="722" y="166" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="12">chasis.update()</text>
+          </svg>
+        </div>
+        <p>En consola usamos <code>for</code> para simular el tiempo. En el robot real, los mecanismos nunca se quedan esperando dentro de un <code>while</code>.</p>
+      </div>
+    </section>
+
+    <!-- 15. Métodos y sobrecarga -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Reutilizar código</p>
+        <h2>Métodos y cómo darles varias versiones</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Un método agrupa pasos bajo un nombre claro para no copiar y pegar código.</li>
+              <li>Si devuelve un resultado, indicas el tipo (<code>double</code>, <code>boolean</code>). Si solo hace una acción, usas <code>void</code>.</li>
+              <li><strong>Sobrecarga:</strong> puedes tener dos métodos con el mismo nombre si reciben distintos datos.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Metodos.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Devuelve un número
+public double calcularError(double objetivo, double actual) {
+    return objetivo - actual;
+}
+
+// Versión 1: recibe ticks exactos
+public void moverA(int ticksObjetivo) {
+    this.objetivo = ticksObjetivo;
+}
+
+// Versión 2: recibe un nombre de altura
+public void moverA(PosicionElevador altura) {
+    moverA(altura.getTicksObjetivo());
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Alcance y paso por valor -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Cómo funciona la memoria</p>
+        <h2>¿Dónde viven las variables?</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong>Variable local:</strong> se crea dentro de un método y desaparece cuando ese método termina.</li>
+              <li><strong>Atributo:</strong> vive dentro del objeto y recuerda su valor entre vueltas.</li>
+              <li>Si pasas un número a un método, Java hace una copia. Si pasas un objeto (como un motor), ambos apuntan <strong>al mismo motor</strong>.</li>
+            </ul>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">void probar(double x, MotorSimulado m) {
+    x = 0.0;          // No cambia la variable de afuera
+    m.setPower(0.5);  // Sí cambia el motor de afuera
+}</code></pre>
+            </div>
+          </div>
+          <div class="diagram-box">
+            <svg viewBox="0 0 380 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="24" y="26" fill="#52525b" font-family="monospace" font-size="12" font-weight="700">VARIABLES</text>
+              <text x="220" y="26" fill="#52525b" font-family="monospace" font-size="12" font-weight="700">OBJETO EN MEMORIA</text>
+
+              <rect x="20" y="42" width="140" height="44" rx="6" fill="#ffffff" stroke="#e4e4e7"/>
+              <text x="34" y="68" fill="#18181b" font-family="monospace" font-size="12">pot = 0.8</text>
+
+              <rect x="20" y="102" width="140" height="44" rx="6" fill="#fff7ed" stroke="#fed7aa"/>
+              <text x="34" y="128" fill="#ea580c" font-family="monospace" font-size="12">motorA ─▶ @a1</text>
+
+              <rect x="20" y="162" width="140" height="44" rx="6" fill="#fff7ed" stroke="#fed7aa"/>
+              <text x="34" y="188" fill="#ea580c" font-family="monospace" font-size="12">m      ─▶ @a1</text>
+
+              <path d="M160 124 C195 124 195 142 218 142" stroke="#ea580c" stroke-width="1.8"/>
+              <path d="M160 184 C195 184 195 154 218 154" stroke="#ea580c" stroke-width="1.8"/>
+
+              <rect x="220" y="96" width="142" height="106" rx="8" fill="#ffffff" stroke="#18181b" stroke-width="1.5"/>
+              <text x="234" y="118" fill="#ea580c" font-family="monospace" font-size="11" font-weight="700">@a1 MotorSimulado</text>
+              <line x1="220" y1="128" x2="362" y2="128" stroke="#e4e4e7"/>
+              <text x="234" y="150" fill="#18181b" font-family="monospace" font-size="11">potencia: 0.5</text>
+              <text x="234" y="172" fill="#18181b" font-family="monospace" font-size="11">ticks: 320</text>
+            </svg>
+            <div class="diagram-caption">Dos variables pueden apuntar al mismo objeto</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Arreglos vs ArrayList -->
+    <section class="slide" data-section="1.2 Repaso Java">
+      <div class="slide-inner">
+        <p class="eyebrow">Guardar varios elementos</p>
+        <h2>Arreglos (<code>[]</code>) vs. <code>ArrayList</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong>Arreglo (<code>int[]</code>):</strong> tiene tamaño fijo. Útil cuando siempre son exactamente 4 ruedas o 4 alturas.</li>
+              <li><strong><code>ArrayList</code>:</strong> crece y se encoge cuando quieres (<code>add</code>, <code>get</code>, <code>size</code>).</li>
+              <li>En el robot usaremos listas para guardar todos los mecanismos y actualizarlos juntos.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Listas.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Arreglo de tamaño fijo
+int[] niveles = {0, 300, 700, 1200};
+int alto = niveles[3];
+
+// Lista que puede crecer
+List&lt;Mecanismo&gt; mecanismos = new ArrayList&lt;&gt;();
+mecanismos.add(elevador);
+mecanismos.add(garra);
+
+System.out.println("Total: " + mecanismos.size());
+for (Mecanismo m : mecanismos) {
+    m.actualizar(0.02);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. Separador 1.3 -->
+    <section class="slide slide--section" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 1.3 · 1 H 30 MIN</span>
+        <h1>Programación Orientada a Objetos (POO)</h1>
+        <p class="lead">Cómo convertir partes físicas del robot (motores, elevador, garra) en código ordenado y seguro.</p>
+      </div>
+    </section>
+
+    <!-- 19. Clase vs Objeto -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">La idea principal</p>
+        <h2>Una clase es el plano; los objetos son las piezas</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="230" height="170" rx="8" fill="#18181b"/>
+            <text x="135" y="48" text-anchor="middle" fill="#fb923c" font-family="monospace" font-size="13" font-weight="700">class MotorSimulado</text>
+            <line x1="20" y1="60" x2="250" y2="60" stroke="#3f3f46"/>
+            <text x="36" y="84" fill="#d4d4d8" font-family="monospace" font-size="11.5">- potencia : double</text>
+            <text x="36" y="104" fill="#d4d4d8" font-family="monospace" font-size="11.5">- posicionTicks : double</text>
+            <line x1="20" y1="120" x2="250" y2="120" stroke="#3f3f46"/>
+            <text x="36" y="144" fill="#93c5fd" font-family="monospace" font-size="11.5">+ setPower(double)</text>
+            <text x="36" y="164" fill="#93c5fd" font-family="monospace" font-size="11.5">+ actualizar(double dt)</text>
+
+            <path d="M250 75 H345" stroke="#ea580c" stroke-width="2"/>
+            <polygon points="345,70 355,75 345,80" fill="#ea580c"/>
+            <text x="298" y="65" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11" font-weight="600">new</text>
+
+            <path d="M250 145 H345" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="345,140 355,145 345,150" fill="#2563eb"/>
+            <text x="298" y="135" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="11" font-weight="600">new</text>
+
+            <rect x="360" y="20" width="435" height="74" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+            <text x="378" y="45" fill="#ea580c" font-family="monospace" font-size="12.5" font-weight="700">motorIzq</text>
+            <text x="378" y="70" fill="#18181b" font-family="monospace" font-size="12">potencia = 0.60   |   posicionTicks = 420.0</text>
+
+            <rect x="360" y="116" width="435" height="74" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+            <text x="378" y="141" fill="#2563eb" font-family="monospace" font-size="12.5" font-weight="700">motorDer</text>
+            <text x="378" y="166" fill="#18181b" font-family="monospace" font-size="12">potencia = -0.25  |   posicionTicks = 115.0</text>
+          </svg>
+        </div>
+        <p>Escribes la clase <code>MotorSimulado</code> una sola vez y con <code>new</code> creas todos los motores independientes que necesites.</p>
+      </div>
+    </section>
+
+    <!-- 20. Estado, comportamiento y this -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">Dentro de una clase</p>
+        <h2>Datos, acciones y la palabra <code>this</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong>Atributos (datos):</strong> lo que el objeto sabe de sí mismo (ej. su <code>x</code>, <code>y</code> y ángulo).</li>
+              <li><strong>Métodos (acciones):</strong> lo que el objeto sabe hacer (ej. medir distancia a otro punto).</li>
+              <li><strong><code>this</code>:</strong> significa <em>"este mismo objeto"</em>. Se usa cuando el parámetro se llama igual que el atributo.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Pose.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class Pose {
+    private final double x;
+    private final double y;
+    private final double heading;
+
+    public Pose(double x, double y, double heading) {
+        this.x = x;
+        this.y = y;
+        this.heading = heading;
+    }
+
+    public double distanciaA(Pose otra) {
+        return Math.hypot(otra.x - this.x, otra.y - this.y);
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. Instancia vs static -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">¿De uno o de todos?</p>
+        <h2>Variables normales vs. <code>static</code></h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag card-tag--blue">Normal (sin static)</span>
+            <h3>Cada objeto tiene el suyo</h3>
+            <p>Cada motor tiene su propia <code>potencia</code> y sus propios <code>ticks</code>.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--accent">Con static</span>
+            <h3>Uno solo para toda la clase</h3>
+            <p>Se comparte entre todos. Perfecto para constantes como <code>POTENCIA_MAX</code> o funciones como <code>Math.hypot()</code>.</p>
+          </div>
+        </div>
+        <div class="code-wrap" style="margin-top: 16px;">
+          <div class="code-header"><span>StaticVsNormal.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public class MotorSimulado {
+    public static final double POTENCIA_MAX = 1.0; // Igual para todos
+    private double potencia = 0.0;                 // Propio de cada motor
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. Constructores -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">Crear objetos</p>
+        <h2>Constructores</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Es el método especial que corre justo cuando haces <code>new</code>.</li>
+              <li>Sirve para asegurarte de que el objeto nazca con todos sus datos listos.</li>
+              <li>Puedes tener más de uno: con <code>this(...)</code> un constructor llama al otro para no repetir código.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Constructores.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class Pose {
+    private final double x, y, heading;
+
+    // Si conoces los 3 valores:
+    public Pose(double x, double y, double heading) {
+        this.x = x;
+        this.y = y;
+        this.heading = heading;
+    }
+
+    // Si solo das x, y (asume ángulo 0):
+    public Pose(double x, double y) {
+        this(x, y, 0.0);
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23. Encapsulamiento -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">Proteger los datos</p>
+        <h2>Encapsulamiento: <code>private</code> y <code>public</code></h2>
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead><tr><th>Palabra</th><th>¿Quién puede verlo?</th></tr></thead>
+              <tbody>
+                <tr><td><code>private</code></td><td>Solo esta clase (úsalo casi siempre en atributos)</td></tr>
+                <tr><td><code>protected</code></td><td>Esta clase y las que hereden de ella</td></tr>
+                <tr><td><code>public</code></td><td>Cualquier archivo del proyecto</td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top: 12px;">Si haces <code>potencia</code> privada, obligas a pasar por <code>setPower()</code> donde siempre la limitamos a <code>[-1.0, 1.0]</code>.</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>MotorSimulado.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class MotorSimulado {
+    private double potencia;
+    private double posicionTicks;
+    private final boolean invertido;
+
+    public void setPower(double valor) {
+        // Nadie puede meter un valor inválido:
+        double segura = Math.max(-1.0, Math.min(1.0, valor));
+        this.potencia = invertido ? -segura : segura;
+    }
+
+    public int getCurrentPosition() {
+        return (int) Math.round(posicionTicks);
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. Comportamiento claro -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">Buen estilo</p>
+        <h2>Da órdenes claras, no toques cables desde afuera</h2>
+        <div class="grid-2">
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Evitar</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">// El programa principal controla directo el motor
+elevador.getMotor().setPower(0.8);
+if (elevador.getMotor().getCurrentPosition() > 1200) {
+    elevador.getMotor().setPower(0.0);
+}</code></pre>
+            </div>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Mejor así</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">// Solo le dices al elevador a dónde ir
+elevador.irA(PosicionElevador.ALTO);
+elevador.actualizar(dt);
+
+if (elevador.estaEnObjetivo()) {
+    garra.abrir();
+}</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Idea simple:</strong> Dile al mecanismo <em>qué</em> quieres que haga (<code>irA(ALTO)</code>), y deja que él se encargue del <em>cómo</em>.
+        </div>
+      </div>
+    </section>
+
+    <!-- 25. toString y equals -->
+    <section class="slide" data-section="1.3 POO Base">
+      <div class="slide-inner">
+        <p class="eyebrow">Imprimir y comparar</p>
+        <h2><code>toString()</code> y <code>equals()</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Si imprimes un objeto sin <code>toString()</code>, verás algo raro como <code>Pose@4f023edb</code>.</li>
+              <li>Escribir <code>toString()</code> te deja ver sus datos claros en consola y en la Driver Station.</li>
+              <li>Para comparar textos (<code>String</code>), usa siempre <strong><code>.equals()</code></strong>, nunca <code>==</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>ToStringYEquals.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">@Override
+public String toString() {
+    return String.format(
+        "Pose(x=%.1f, y=%.1f, h=%.2f rad)",
+        x, y, heading
+    );
+}
+
+// Comparar texto correctamente:
+String alianza = "ROJA";
+boolean esRoja = "ROJA".equals(alianza); // true</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26. Separador 1.4 -->
+    <section class="slide slide--section" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 1.4 · 1 H 15 MIN</span>
+        <h1>Cómo armamos el código del robot</h1>
+        <p class="lead">Composición, herencia, interfaces, polimorfismo y enums explicados con piezas reales de FTC.</p>
+      </div>
+    </section>
+
+    <!-- 27. Composición vs Herencia -->
+    <section class="slide" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <p class="eyebrow">Armar piezas</p>
+        <h2>Composición: un <code>Robot</code> está hecho de partes</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="330" y="16" width="160" height="44" rx="8" fill="#18181b"/>
+            <text x="410" y="43" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">Robot</text>
+
+            <path d="M365 60 V85 H205 V108" stroke="#ea580c" stroke-width="1.8"/>
+            <path d="M455 60 V85 H615 V108" stroke="#ea580c" stroke-width="1.8"/>
+            <text x="275" y="78" fill="#ea580c" font-family="sans-serif" font-size="11" font-weight="600">tiene un</text>
+            <text x="515" y="78" fill="#ea580c" font-family="sans-serif" font-size="11" font-weight="600">tiene una</text>
+
+            <rect x="115" y="110" width="180" height="42" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+            <text x="205" y="136" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12.5" font-weight="600">Elevador</text>
+
+            <rect x="525" y="110" width="180" height="42" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+            <text x="615" y="136" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12.5" font-weight="600">Garra</text>
+
+            <path d="M160 152 V170" stroke="#71717a" stroke-width="1.4"/>
+            <path d="M250 152 V170" stroke="#71717a" stroke-width="1.4"/>
+            <text x="160" y="186" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">MotorSimulado</text>
+            <text x="255" y="186" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">ControladorPIDF</text>
+
+            <path d="M615 152 V170" stroke="#71717a" stroke-width="1.4"/>
+            <text x="615" y="186" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">EstadoGarra (FSM)</text>
+          </svg>
+        </div>
+        <p>Igual que en mecánica: un <code>Robot</code> <strong>tiene</strong> un <code>Elevador</code> y una <code>Garra</code>. Si cambias una pieza, no tienes que reconstruir todo el robot.</p>
+      </div>
+    </section>
+
+    <!-- 28. Herencia -->
+    <section class="slide" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <p class="eyebrow">Reutilizar una base</p>
+        <h2>Herencia (<code>extends</code>) y clases abstractas</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Con <code>extends</code> una clase toma todo lo que ya tiene una clase padre y solo agrega o cambia lo suyo.</li>
+              <li><code>@Override</code> le avisa a Java que estás reemplazando un método del padre (y te avisa si escribiste mal el nombre).</li>
+              <li>Una clase <code>abstract</code> es una plantilla incompleta. En FTC la usarás siempre con <code>OpMode</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>TeleOpEjemplo.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Todo programa del robot hereda de OpMode
+public class TeleOpPrincipal extends OpMode {
+
+    @Override
+    public void init() {
+        telemetry.addData("Estado", "Listo");
+    }
+
+    @Override
+    public void loop() {
+        // Corre muchas veces por segundo
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29. Interfaces -->
+    <section class="slide" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <p class="eyebrow">Reglas comunes</p>
+        <h2>Interfaces (<code>implements</code>)</h2>
+        <div class="grid-2">
+          <div>
+            <p>Una interfaz es una <strong>lista de requisitos</strong>: dice qué métodos debe tener una clase, sin decirle cómo hacerlos.</p>
+            <table>
+              <thead><tr><th></th><th>Clase abstracta</th><th>Interfaz</th></tr></thead>
+              <tbody>
+                <tr><td>¿Cuántas puedes usar?</td><td>Solo 1 (<code>extends</code>)</td><td>Varias (<code>implements</code>)</td></tr>
+                <tr><td>¿Guarda variables?</td><td>Sí</td><td>Solo constantes</td></tr>
+                <tr><td>Ejemplo en el curso</td><td><code>OpMode</code></td><td><code>Mecanismo</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Mecanismo.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public interface Mecanismo {
+    void actualizar(double dt);
+    void detener();
+    String obtenerEstado();
+}
+
+// Elevador promete cumplir estos 3 métodos:
+public class Elevador implements Mecanismo {
+    @Override public void actualizar(double dt) { /* ... */ }
+    @Override public void detener() { /* ... */ }
+    @Override public String obtenerEstado() { return "..."; }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30. Polimorfismo -->
+    <section class="slide" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <p class="eyebrow">Tratar piezas distintas igual</p>
+        <h2>Polimorfismo en la práctica</h2>
+        <div class="grid-2">
+          <div class="diagram-box">
+            <svg viewBox="0 0 390 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="110" y="14" width="170" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="195" y="39" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="12.5" font-weight="700">«interface» Mecanismo</text>
+
+              <path d="M150 54 V96 H82 V128" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M240 54 V96 H308 V128" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+              <rect x="16" y="130" width="132" height="62" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
+              <text x="82" y="156" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12" font-weight="600">Elevador</text>
+              <text x="82" y="176" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="10.5">actualizar(dt)</text>
+
+              <rect x="242" y="130" width="132" height="62" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5"/>
+              <text x="308" y="156" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12" font-weight="600">Garra</text>
+              <text x="308" y="176" text-anchor="middle" fill="#71717a" font-family="monospace" font-size="10.5">actualizar(dt)</text>
+            </svg>
+            <div class="diagram-caption">Ambos son un Mecanismo, aunque funcionen distinto por dentro</div>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Polimorfismo.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">List&lt;Mecanismo&gt; partes = new ArrayList&lt;&gt;();
+partes.add(new Elevador());
+partes.add(new Garra());
+
+// Un solo ciclo actualiza todo el robot:
+for (Mecanismo m : partes) {
+    m.actualizar(0.02);
+    System.out.println(m.obtenerEstado());
+}
+
+// Y con otro ciclo apagas todo de golpe:
+for (Mecanismo m : partes) {
+    m.detener();
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 31. Enums -->
+    <section class="slide" data-section="1.4 POO Robótica">
+      <div class="slide-inner">
+        <p class="eyebrow">Opciones con nombre</p>
+        <h2>Enums: opciones fijas que guardan datos</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Un <code>enum</code> define una lista cerrada de opciones válidas (como <code>ROJA</code> / <code>AZUL</code> o las alturas del elevador).</li>
+              <li>Además, cada opción puede <strong>guardar su propio número</strong>.</li>
+              <li>Así escribes <code>PosicionElevador.ALTO</code> en vez de recordar si eran 1200 o 1250 ticks.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>PosicionElevador.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public enum PosicionElevador {
+    REPOSO(0),
+    BAJO(300),
+    MEDIO(700),
+    ALTO(1200);
+
+    private final int ticksObjetivo;
+
+    PosicionElevador(int ticksObjetivo) {
+        this.ticksObjetivo = ticksObjetivo;
+    }
+
+    public int getTicksObjetivo() {
+        return ticksObjetivo;
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 32. Separador 1.5 -->
+    <section class="slide slide--section" data-section="1.5 Práctica">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 1.5 · 1 HORA</span>
+        <h1>¡Manos al código!</h1>
+        <p class="lead">Vamos a armar las primeras 5 piezas de nuestro robot simulado en Android Studio.</p>
+      </div>
+    </section>
+
+    <!-- 33. Arquitectura de la práctica -->
+    <section class="slide" data-section="1.5 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">Práctica de hoy</p>
+        <h2>Lo que vas a programar</h2>
+        <div class="grid-2">
+          <ol>
+            <li><strong><code>Pose</code>:</strong> guarda <code>x</code>, <code>y</code>, <code>heading</code>; calcula <code>distanciaA(otra)</code> y tiene <code>toString()</code>.</li>
+            <li><strong><code>MotorSimulado</code>:</strong> guarda potencia (limitada a <code>[-1, 1]</code>) y ticks; avanza cuando llamas <code>actualizar(dt)</code>.</li>
+            <li><strong><code>Mecanismo</code> (interfaz):</strong> <code>actualizar(dt)</code>, <code>detener()</code> y <code>obtenerEstado()</code>.</li>
+            <li><strong><code>PosicionElevador</code> (enum):</strong> <code>REPOSO(0)</code>, <code>BAJO(300)</code>, <code>MEDIO(700)</code>, <code>ALTO(1200)</code>.</li>
+            <li><strong><code>Main</code>:</strong> junta las piezas en una lista y simula 10 pasos imprimiendo en consola.</li>
+          </ol>
+          <div class="code-wrap code-sm">
+            <div class="code-header"><span>Main.java (ejemplo de arranque)</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class Main {
+    public static void main(String[] args) {
+        Pose inicio = new Pose(12.0, 24.0, 0.0);
+        Pose meta   = new Pose(48.0, 60.0, Math.PI / 2);
+        System.out.println("Distancia: " + inicio.distanciaA(meta));
+
+        MotorSimulado motor = new MotorSimulado(false, 1000.0);
+        motor.setPower(1.5); // debe quedar en 1.0
+
+        for (int i = 1; i <= 10; i++) {
+            motor.actualizar(0.1);
+            System.out.println("Paso " + i + ": " + motor);
+        }
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 34. Entregable y cierre -->
+    <section class="slide" data-section="1.5 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">Cierre de Sesión 1</p>
+        <h2>¿Qué entregamos hoy?</h2>
+        <div class="grid-2">
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Checklist (10%)</span>
+            <ul>
+              <li>Todo compila y corre en la consola de Android Studio.</li>
+              <li>Los datos están protegidos como <code>private</code> y <code>setPower()</code> limita el rango.</li>
+              <li>Usaste <code>PosicionElevador</code> y la interfaz <code>Mecanismo</code>.</li>
+              <li>Subiste un commit limpio en tu rama de Git.</li>
+            </ul>
+          </div>
+          <div class="card card--accent">
+            <span class="card-tag card-tag--accent">Siguiente sesión · Sesión 2</span>
+            <h3>FSM, PIDF y subsistemas</h3>
+            <p>Usaremos estas mismas clases para hacer que el elevador llegue solo a cualquier altura (PIDF) y que la garra se mueva por estados (FSM).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-prev" aria-label="Anterior">← Anterior</button>
+      <span class="slide-counter" id="slide-counter">1 / 34</span>
+      <button class="nav-btn" id="btn-next" aria-label="Siguiente">Siguiente →</button>
+    </div>
+    <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>G</kbd> índice · <kbd>F</kbd> pantalla completa · <kbd>T</kbd> modo proyector</span>
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-overview">Índice</button>
+      <button class="nav-btn" id="btn-fullscreen">Pantalla completa</button>
+    </div>
+  </footer>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

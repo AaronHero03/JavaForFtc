@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sesión 2 · FSM, Control PIDF y Subsistemas</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+
+  <header class="deck-header">
+    <a class="deck-brand" href="index.html">
+      <span class="dot"></span>
+      <span>Sesión 2 · FSM, PIDF y Subsistemas</span>
+    </a>
+    <span class="deck-section-label" id="section-label"></span>
+  </header>
+
+  <main class="deck">
+
+    <!-- 1. Portada -->
+    <section class="slide slide--cover" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Fase 1 · Sin robot todavía</p>
+        <h1>FSM, Control PIDF y Subsistemas</h1>
+        <p class="lead">Aprendemos a mover varios mecanismos a la vez sin congelar el robot, a llevar un elevador a la altura exacta y a juntar todo en una clase <code>Robot</code>.</p>
+        <div class="cover-meta">
+          <span class="pill pill--accent">Sesión 2 de 4 · 6 horas</span>
+          <span class="pill">Android Studio</span>
+          <span class="pill">Proyecto Fase 1 (20%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Agenda -->
+    <section class="slide" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Plan de hoy</p>
+        <h2>¿Qué vamos a ver?</h2>
+        <table>
+          <thead>
+            <tr><th>Bloque</th><th>Tema</th><th>Tiempo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>2.1</strong></td><td>Código sin esperas, temporizadores y Máquinas de Estados (FSM)</td><td>1 h 45 min</td></tr>
+            <tr><td><strong>2.2</strong></td><td>Control PIDF: cómo llegar a una posición exacta y quedarse ahí</td><td>1 h 45 min</td></tr>
+            <tr><td><strong>2.3</strong></td><td>Separar el robot en subsistemas y crear la clase <code>Robot</code></td><td>1 h 00 min</td></tr>
+            <tr><td><strong>2.4</strong></td><td>Práctica: simular el robot completo en consola</td><td>1 h 30 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Separador 2.1 -->
+    <section class="slide slide--section" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 2.1 · 1 H 45 MIN</span>
+        <h1>Código sin esperas y Máquinas de Estados</h1>
+        <p class="lead">Cómo hacer que el chasis, el elevador y la garra se muevan al mismo tiempo sin estorbarse.</p>
+      </div>
+    </section>
+
+    <!-- 4. Problema código bloqueante -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">El problema clásico</p>
+        <h2>¿Por qué prohibimos <code>sleep()</code> y los <code>while</code> de espera?</h2>
+        <div class="grid-2">
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Esto congela el robot</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">// Todo se detiene 400 ms sin hacer nada
+servoGarra.setPosition(0.8);
+Thread.sleep(400);
+
+// Todo se queda atrapado hasta que llegue
+while (elevador.getTicks() < 1200) {
+    elevador.setPower(0.8);
+}</code></pre>
+            </div>
+            <p style="margin-top: 10px; font-size: 14.5px;">Mientras espera, el piloto pierde el control y ningún otro mecanismo puede moverse.</p>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Así sí funciona en paralelo</span>
+            <div class="code-wrap code-sm">
+              <pre><code class="lang-java">// Cada vuelta rápida actualiza todo un poquito:
+garra.actualizar(dt);
+elevador.actualizar(dt);
+chasis.actualizar(dt);</code></pre>
+            </div>
+            <p style="margin-top: 10px; font-size: 14.5px;">Todo avanza al mismo tiempo y el robot responde al instante a cualquier botón.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Patrón de ciclo continuo -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Cómo piensa un robot</p>
+        <h2>Dar vueltas rápidas todo el tiempo</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="28" y="45" width="180" height="72" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="118" y="75" text-anchor="middle" fill="#1e40af" font-family="sans-serif" font-size="13" font-weight="700">1. Leer</text>
+            <text x="118" y="96" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">sensores, tiempo, botones</text>
+
+            <path d="M208 81 H292" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="292,76 302,81 292,86" fill="#18181b"/>
+
+            <rect x="304" y="45" width="205" height="72" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+            <text x="406" y="75" text-anchor="middle" fill="#ea580c" font-family="sans-serif" font-size="13" font-weight="700">2. Decidir</text>
+            <text x="406" y="96" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">FSM + PIDF (sin pausar)</text>
+
+            <path d="M509 81 H592" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="592,76 602,81 592,86" fill="#18181b"/>
+
+            <rect x="604" y="45" width="188" height="72" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+            <text x="698" y="75" text-anchor="middle" fill="#166534" font-family="sans-serif" font-size="13" font-weight="700">3. Mover</text>
+            <text x="698" y="96" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">motores y servos</text>
+
+            <path d="M698 117 V156 H118 V126" stroke="#a1a1aa" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <polygon points="113,128 118,118 123,128" fill="#a1a1aa"/>
+            <text x="408" y="148" text-anchor="middle" fill="#71717a" font-family="sans-serif" font-size="12">Se repite cientos de veces por segundo</text>
+          </svg>
+        </div>
+        <p>Cada vez que entra a <code>actualizar(dt)</code>, el mecanismo solo revisa cómo va, hace un pequeño ajuste y sale de inmediato.</p>
+      </div>
+    </section>
+
+    <!-- 6. Temporizadores no bloqueantes -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Esperar sin detenerse</p>
+        <h2>Cómo medir el tiempo con un reloj</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>En lugar de pausar el programa, ponemos un cronómetro en cero y en cada vuelta preguntamos: <em>"¿Ya pasaron 0.35 segundos?"</em></li>
+              <li>Si todavía no, seguimos haciendo lo demás.</li>
+              <li>En el robot real (Sesión 3) usaremos <code>ElapsedTime</code>, que funciona exactamente igual.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Temporizador.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class Temporizador {
+    private double transcurridoSeg = 0.0;
+
+    public void reiniciar() {
+        transcurridoSeg = 0.0;
+    }
+
+    public void avanzar(double dt) {
+        transcurridoSeg += dt;
+    }
+
+    public double segundos() {
+        return transcurridoSeg;
+    }
+}
+
+// Preguntamos sin congelar nada:
+if (timer.segundos() >= 0.35) {
+    estado = EstadoGarra.CERRADA;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Qué es una FSM -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Organizar pasos</p>
+        <h2>¿Qué es una Máquina de Estados (FSM)?</h2>
+        <p>Es una forma ordenada de pensar: un mecanismo solo puede estar en <strong>un estado a la vez</strong>, y sabemos exactamente qué lo hace pasar al siguiente.</p>
+        <div class="grid-4">
+          <div class="card">
+            <span class="card-tag card-tag--accent">1. Estados</span>
+            <h3><code>enum</code></h3>
+            <p>Las etapas posibles: <code>ABIERTA</code>, <code>CERRANDO</code>, <code>CERRADA</code>, <code>ABRIENDO</code>.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">2. ¿Dónde estoy?</span>
+            <h3>Variable</h3>
+            <p>Guarda el estado actual del mecanismo.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">3. Cambios</span>
+            <h3>Reglas</h3>
+            <p>Qué tiene que pasar para cambiar (tiempo, botón o sensor).</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">4. Acciones</span>
+            <h3>Qué hace</h3>
+            <p>Mover un servo o motor mientras está en ese estado.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Diagrama de estados de Garra -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Regla de oro: dibuja primero, programa después</p>
+        <h2>Diagrama de la <code>Garra</code></h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 265" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="40" y="96" width="150" height="60" rx="30" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="115" y="131" text-anchor="middle" fill="#166534" font-family="monospace" font-size="13" font-weight="700">ABIERTA</text>
+
+            <rect x="335" y="24" width="150" height="60" rx="30" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+            <text x="410" y="59" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="13" font-weight="700">CERRANDO</text>
+
+            <rect x="630" y="96" width="150" height="60" rx="30" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="705" y="131" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="13" font-weight="700">CERRADA</text>
+
+            <rect x="335" y="176" width="150" height="60" rx="30" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+            <text x="410" y="211" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="13" font-weight="700">ABRIENDO</text>
+
+            <path d="M165 96 C210 52 270 50 328 52" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="326,47 336,52 326,57" fill="#18181b"/>
+            <text x="235" y="42" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="11.5">cerrar() / timer en 0</text>
+
+            <path d="M485 54 C555 54 615 62 660 92" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="656,96 667,97 662,87" fill="#18181b"/>
+            <text x="595" y="44" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11.5">pasan 0.35 s</text>
+
+            <path d="M660 156 C615 196 555 206 492 206" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="494,201 484,206 494,211" fill="#18181b"/>
+            <text x="595" y="226" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="11.5">abrir() / timer en 0</text>
+
+            <path d="M335 206 C265 206 205 194 162 160" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="166,156 155,154 160,164" fill="#18181b"/>
+            <text x="235" y="226" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11.5">pasan 0.35 s</text>
+          </svg>
+          <div class="diagram-caption">Si el dibujo es claro, pasarlo a código es rapidísimo</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Anatomía FSM en Java -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Del dibujo al código</p>
+        <h2>Estados y comandos de la <code>Garra</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Cada círculo del diagrama se vuelve una opción del <code>enum EstadoGarra</code>.</li>
+              <li>Cuando llamas <code>cerrar()</code>, solo cambia de estado y reinicia el cronómetro.</li>
+              <li><code>estaCerrada()</code> deja que otros mecanismos sepan cuándo ya agarró la pieza.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Garra.java (parte 1)</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public enum EstadoGarra {
+    ABIERTA, CERRANDO, CERRADA, ABRIENDO
+}
+
+public class Garra implements Mecanismo {
+    private static final double TIEMPO_VIAJE = 0.35;
+    private EstadoGarra estado = EstadoGarra.ABIERTA;
+    private final Temporizador timer = new Temporizador();
+
+    public void cerrar() {
+        if (estado == EstadoGarra.ABIERTA) {
+            estado = EstadoGarra.CERRANDO;
+            timer.reiniciar();
+        }
+    }
+
+    public boolean estaCerrada() {
+        return estado == EstadoGarra.CERRADA;
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Switch en Garra.actualizar -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Sin esperas</p>
+        <h2>Cómo avanza la <code>Garra</code> en cada vuelta</h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>Garra.java (actualizar)</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">@Override
+public void actualizar(double dt) {
+    timer.avanzar(dt);
+
+    switch (estado) {
+        case ABIERTA:
+            posicionServo = 0.0;
+            break;
+
+        case CERRANDO:
+            posicionServo = 1.0;
+            if (timer.segundos() >= TIEMPO_VIAJE) {
+                estado = EstadoGarra.CERRADA;
+            }
+            break;
+
+        case CERRADA:
+            posicionServo = 1.0;
+            break;
+
+        case ABRIENDO:
+            posicionServo = 0.0;
+            if (timer.segundos() >= TIEMPO_VIAJE) {
+                estado = EstadoGarra.ABIERTA;
+            }
+            break;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Errores frecuentes en FSM -->
+    <section class="slide" data-section="2.1 FSM">
+      <div class="slide-inner">
+        <p class="eyebrow">Cuidado con esto</p>
+        <h2>3 errores muy comunes en una FSM</h2>
+        <div class="grid-3">
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Error 1</span>
+            <h3>No reiniciar el reloj</h3>
+            <p>Si olvidas <code>timer.reiniciar()</code> al cambiar de estado, el tiempo ya se habrá cumplido al instante.</p>
+          </div>
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Error 2</span>
+            <h3>Quedarse atorado</h3>
+            <p>Si un sensor falla y no pusiste un tiempo máximo de espera, el robot nunca sale de ese estado.</p>
+          </div>
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Error 3</span>
+            <h3>Olvidar el <code>break</code></h3>
+            <p>Sin <code>break</code> en el <code>switch</code>, Java ejecuta dos estados seguidos en la misma vuelta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Separador 2.2 -->
+    <section class="slide slide--section" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 2.2 · 1 H 45 MIN</span>
+        <h1>Control PIDF explicado fácil</h1>
+        <p class="lead">Cómo hacer que un elevador o un brazo suba rápido, frene a tiempo y se quede quieto donde queremos.</p>
+      </div>
+    </section>
+
+    <!-- 13. Lazo abierto vs lazo cerrado -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">La diferencia clave</p>
+        <h2>Mover a ciegas vs. mover midiendo</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="20" y="24" fill="#71717a" font-family="sans-serif" font-size="12.5" font-weight="700">A CIEGAS (lazo abierto — si baja la batería, llega diferente)</text>
+            <rect x="20" y="38" width="160" height="44" rx="6" fill="#f4f4f5" stroke="#d4d4d8"/>
+            <text x="100" y="65" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12">potencia = 0.6</text>
+            <path d="M180 60 H260" stroke="#71717a" stroke-width="1.8"/>
+            <polygon points="260,55 270,60 260,65" fill="#71717a"/>
+            <rect x="272" y="38" width="170" height="44" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+            <text x="357" y="65" text-anchor="middle" fill="#18181b" font-family="sans-serif" font-size="12.5">Motor / Elevador</text>
+            <path d="M442 60 H520" stroke="#71717a" stroke-width="1.8"/>
+            <polygon points="520,55 530,60 520,65" fill="#71717a"/>
+            <text x="542" y="65" fill="#71717a" font-family="sans-serif" font-size="12">No sabemos dónde quedó</text>
+
+            <text x="20" y="122" fill="#ea580c" font-family="sans-serif" font-size="12.5" font-weight="700">MIDIENDO (lazo cerrado — corrige solo en cada vuelta)</text>
+            <rect x="20" y="138" width="120" height="44" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+            <text x="80" y="165" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="12" font-weight="600">Meta</text>
+            <path d="M140 160 H188" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="188,155 198,160 188,165" fill="#18181b"/>
+
+            <circle cx="216" cy="160" r="18" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+            <text x="216" y="165" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="15" font-weight="700">−</text>
+
+            <path d="M234 160 H302" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="302,155 312,160 302,165" fill="#18181b"/>
+            <text x="268" y="150" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">error</text>
+
+            <rect x="314" y="138" width="160" height="44" rx="6" fill="#18181b"/>
+            <text x="394" y="165" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12" font-weight="600">Controlador PIDF</text>
+
+            <path d="M474 160 H548" stroke="#18181b" stroke-width="1.8"/>
+            <polygon points="548,155 558,160 548,165" fill="#18181b"/>
+            <text x="512" y="150" text-anchor="middle" fill="#52525b" font-family="monospace" font-size="11">potencia</text>
+
+            <rect x="560" y="138" width="165" height="44" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="642" y="165" text-anchor="middle" fill="#1e40af" font-family="sans-serif" font-size="12.5" font-weight="600">Motor + Encoder</text>
+
+            <path d="M725 160 H775 V208 H216 V186" stroke="#2563eb" stroke-width="1.8"/>
+            <polygon points="211,188 216,178 221,188" fill="#2563eb"/>
+            <text x="495" y="202" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="11">posición real (ticks)</text>
+          </svg>
+        </div>
+        <p>Si el elevador carga una pieza más pesada o baja la batería, el encoder lo nota y el PIDF le da un poco más de fuerza automáticamente.</p>
+      </div>
+    </section>
+
+    <!-- 14. Error y dt -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">El punto de partida</p>
+        <h2>¿Qué es el <code>error</code> y qué es <code>dt</code>?</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong>Error:</strong> cuánto nos falta para llegar: <code>error = objetivo - actual</code>.</li>
+              <li>Si es positivo, falta subir. Si es negativo, nos pasamos y hay que bajar.</li>
+              <li><strong><code>dt</code>:</strong> cuánto tiempo pasó desde la vuelta anterior. Sirve para que las cuentas funcionen igual aunque el robot corra más rápido o más lento.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>ErrorYDt.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">double objetivo = 1200.0;
+double actual   = motor.getCurrentPosition();
+
+double error = objetivo - actual;
+
+// Evitar dividir entre 0 en la primera vuelta
+if (dt <= 0.0) {
+    dt = 0.001;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Término P -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">La letra P</p>
+        <h2>P (Proporcional): mientras más lejos, más fuerza</h2>
+        <div class="grid-2">
+          <div>
+            <p><strong>Cuenta:</strong> <code>P = kP * error</code></p>
+            <ul>
+              <li>Si estás lejos de la meta → empuja fuerte.</li>
+              <li>Conforme te acercas → baja la fuerza poco a poco.</li>
+              <li><strong><code>kP</code> muy chico:</strong> se mueve lento y se queda corto.</li>
+              <li><strong><code>kP</code> muy grande:</strong> se pasa de largo y rebota arriba y abajo.</li>
+            </ul>
+          </div>
+          <div class="card card--muted">
+            <span class="card-tag card-tag--accent">Ejemplo rápido</span>
+            <p>Con <code>kP = 0.002</code> y meta en <code>1000</code> ticks:</p>
+            <ul>
+              <li>En <code>0</code> ticks → falta 1000 → empuja al máximo (<code>1.0</code>).</li>
+              <li>En <code>800</code> ticks → falta 200 → empuja suave (<code>0.40</code>).</li>
+              <li>En <code>990</code> ticks → falta 10 → apenas empuja (<code>0.02</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Término I -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">La letra I</p>
+        <h2>I (Integral): el empujón extra si se queda corto</h2>
+        <div class="grid-2">
+          <div>
+            <p><strong>Cuenta:</strong> <code>integral += error * dt;  I = kI * integral</code></p>
+            <ul>
+              <li>Si el elevador se queda atorado a 20 ticks de la meta, la integral va sumando ese error hasta darle fuerza suficiente para llegar.</li>
+              <li><strong>El peligro:</strong> si algo lo bloquea, la suma crece demasiado y cuando se suelta da un golpe fuerte.</li>
+              <li><strong>En FTC:</strong> casi siempre dejamos <strong><code>kI = 0</code></strong> y resolvemos el peso con <code>F</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>LimiteIntegral.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Si alguna vez usas I, ponle un tope máximo:
+integral += error * dt;
+integral = Math.max(-maxIntegral, Math.min(maxIntegral, integral));
+
+double terminoI = kI * integral;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Término D -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">La letra D</p>
+        <h2>D (Derivativo): el freno para no pasarse</h2>
+        <div class="grid-2">
+          <div>
+            <p><strong>Cuenta:</strong> <code>derivada = (error - errorPrevio) / dt;  D = kD * derivada</code></p>
+            <ul>
+              <li>Mira qué tan rápido te estás acercando a la meta.</li>
+              <li>Si vienes demasiado rápido, <code>D</code> frena un poco antes de llegar para que no rebote.</li>
+              <li><strong>Ojo:</strong> demasiado <code>kD</code> hace que el motor tiemble o zumbe.</li>
+            </ul>
+          </div>
+          <div class="card card--muted">
+            <span class="card-tag card-tag--blue">Imagínalo así</span>
+            <p><strong>P</strong> es un resorte que jala hacia la meta. <strong>D</strong> es el amortiguador de un coche que frena el rebote del resorte.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. Término F -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">La letra F</p>
+        <h2>F (Feedforward): vencer la gravedad desde el inicio</h2>
+        <div class="grid-2">
+          <div>
+            <p>Un elevador o un brazo pesan. <code>F</code> es una fuerza fija que ya le damos de entrada para que <strong>no se caiga por su propio peso</strong>.</p>
+            <ul>
+              <li><strong>Elevador vertical:</strong> el peso siempre jala igual → <code>F = kF</code>.</li>
+              <li><strong>Brazo que gira:</strong> pesa más cuando está horizontal → <code>F = kG * Math.cos(radianes)</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Feedforward.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Elevador que sube recto
+double ffElevador = kF;
+
+// Brazo giratorio (0 rad = horizontal)
+double ffBrazo = kG * Math.cos(anguloBrazoRad);
+
+// Potencia final: sumamos las 4 piezas
+double salida = terminoP + terminoI + terminoD + ffElevador;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. Curvas de respuesta PIDF -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">Cómo se ve en la gráfica</p>
+        <h2>3 formas en que puede reaccionar tu elevador</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="65" y1="220" x2="780" y2="220" stroke="#18181b" stroke-width="1.5"/>
+            <line x1="65" y1="25" x2="65" y2="220" stroke="#18181b" stroke-width="1.5"/>
+            <text x="775" y="242" text-anchor="end" fill="#52525b" font-family="sans-serif" font-size="12">Tiempo (s)</text>
+            <text x="52" y="34" text-anchor="end" fill="#52525b" font-family="sans-serif" font-size="12">Altura</text>
+
+            <line x1="65" y1="90" x2="780" y2="90" stroke="#a1a1aa" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <text x="775" y="82" text-anchor="end" fill="#71717a" font-family="monospace" font-size="11.5">Meta (Objetivo)</text>
+
+            <path d="M65 220 C130 218 165 36 225 46 C275 54 295 128 355 112 C410 96 445 78 510 88 C580 94 650 90 775 90" stroke="#dc2626" stroke-width="2" fill="none"/>
+            <path d="M65 220 C150 215 190 95 280 90 C360 88 550 90 775 90" stroke="#16a34a" stroke-width="2.6" fill="none"/>
+            <path d="M65 220 C200 215 350 155 520 120 C620 104 700 98 775 95" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+
+            <rect x="490" y="142" width="275" height="66" rx="8" fill="#fafaf9" stroke="#e4e4e7"/>
+            <line x1="508" y1="160" x2="532" y2="160" stroke="#16a34a" stroke-width="2.6"/>
+            <text x="542" y="164" fill="#18181b" font-family="sans-serif" font-size="11.5">Ideal: sube rápido y se clava</text>
+            <line x1="508" y1="178" x2="532" y2="178" stroke="#dc2626" stroke-width="2"/>
+            <text x="542" y="182" fill="#18181b" font-family="sans-serif" font-size="11.5">Rebota: mucho kP o falta kD</text>
+            <line x1="508" y1="196" x2="532" y2="196" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="542" y="200" fill="#18181b" font-family="sans-serif" font-size="11.5">Muy lento: falta kP o falta kF</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20. Tolerancia y saturación -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">Dos detalles importantes</p>
+        <h2>Margen de llegada y límite de potencia</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Tolerancia</span>
+            <h3>No pidas el tick exacto</h3>
+            <p>Un motor real rara vez se queda en <code>1200</code> clavados (suele estar en 1197 o 1203). Mejor pregunta si está cerca:</p>
+            <p><code>Math.abs(objetivo - actual) &lt;= 15</code></p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">Límite (Clamp)</span>
+            <h3>Siempre entre -1 y 1</h3>
+            <p>La suma <code>P + I + D + F</code> puede dar <code>2.5</code>. Antes de mandarla al motor, la recortamos al rango <code>[-1.0, 1.0]</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. ControladorPIDF.java -->
+    <section class="slide" data-section="2.2 PIDF">
+      <div class="slide-inner">
+        <p class="eyebrow">Nuestro propio controlador</p>
+        <h2>La clase <code>ControladorPIDF</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>ControladorPIDF.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public class ControladorPIDF {
+    private double kP, kI, kD, kF;
+    private double integral = 0.0;
+    private double errorPrevio = 0.0;
+
+    public ControladorPIDF(double kP, double kI, double kD, double kF) {
+        this.kP = kP; this.kI = kI; this.kD = kD; this.kF = kF;
+    }
+
+    public double calcular(double objetivo, double actual, double dt) {
+        if (dt <= 0.0) dt = 0.001;
+        double error = objetivo - actual;
+        integral += error * dt;
+        double derivada = (error - errorPrevio) / dt;
+        errorPrevio = error;
+
+        double salida = (kP * error) + (kI * integral) + (kD * derivada) + kF;
+        return Math.max(-1.0, Math.min(1.0, salida));
+    }
+
+    public void reiniciar() {
+        integral = 0.0;
+        errorPrevio = 0.0;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. Separador 2.3 -->
+    <section class="slide slide--section" data-section="2.3 Subsistemas">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 2.3 · 1 HORA</span>
+        <h1>Subsistemas y la clase <code>Robot</code></h1>
+        <p class="lead">Cómo ordenar todo en partes separadas para usar el mismo código en TeleOp y en Autónomo.</p>
+      </div>
+    </section>
+
+    <!-- 23. Por qué subsistemas -->
+    <section class="slide" data-section="2.3 Subsistemas">
+      <div class="slide-inner">
+        <p class="eyebrow">Orden ante todo</p>
+        <h2>¿Por qué dividir el robot en subsistemas?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Cero duplicados</span>
+            <h3>Arreglas una sola vez</h3>
+            <p>Si cambias una altura o un valor de <code>kP</code> en <code>Elevador.java</code>, se arregla en TeleOp y en Autónomo al mismo tiempo.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">Fácil de revisar</span>
+            <h3>Cada cosa en su archivo</h3>
+            <p>Si falla la garra, abres <code>Garra.java</code> y no tienes que buscar entre 500 líneas mezcladas.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">En equipo</span>
+            <h3>Sin estorbarse en Git</h3>
+            <p>Alguien programa el elevador y otra persona la garra al mismo tiempo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. Diseño de un subsistema -->
+    <section class="slide" data-section="2.3 Subsistemas">
+      <div class="slide-inner">
+        <p class="eyebrow">Cada parte manda en lo suyo</p>
+        <h2>Cómo se ve el subsistema <code>Elevador</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Solo <code>Elevador</code> toca su motor y su PIDF.</li>
+              <li>Hacia afuera ofrece órdenes simples: <code>irA(ALTO)</code> y <code>estaEnObjetivo()</code>.</li>
+              <li>Cumple con <code>Mecanismo</code> para que <code>Robot</code> lo actualice en cada vuelta.</li>
+            </ul>
+          </div>
+          <div class="code-wrap code-sm">
+            <div class="code-header"><span>Elevador.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public class Elevador implements Mecanismo {
+    private static final double TOLERANCIA = 15.0;
+    private final MotorSimulado motor;
+    private final ControladorPIDF pidf;
+    private PosicionElevador objetivo = PosicionElevador.REPOSO;
+
+    public void irA(PosicionElevador pos) {
+        this.objetivo = pos;
+    }
+
+    public boolean estaEnObjetivo() {
+        return Math.abs(objetivo.getTicksObjetivo()
+                - motor.getCurrentPosition()) <= TOLERANCIA;
+    }
+
+    @Override
+    public void actualizar(double dt) {
+        double pot = pidf.calcular(
+            objetivo.getTicksObjetivo(),
+            motor.getCurrentPosition(), dt
+        );
+        motor.setPower(pot);
+        motor.actualizar(dt);
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 25. Clase Robot orquestadora -->
+    <section class="slide" data-section="2.3 Subsistemas">
+      <div class="slide-inner">
+        <p class="eyebrow">El centro de control</p>
+        <h2>La clase <code>Robot</code> junta todas las partes</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="140" y="14" width="190" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="235" y="41" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="12.5" font-weight="700">TeleOp (Sesión 3)</text>
+
+            <rect x="490" y="14" width="190" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="585" y="41" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="12.5" font-weight="700">Autónomo (Sesión 4)</text>
+
+            <path d="M235 58 V82 H380 V98" stroke="#18181b" stroke-width="1.6"/>
+            <path d="M585 58 V82 H440 V98" stroke="#18181b" stroke-width="1.6"/>
+
+            <rect x="315" y="100" width="190" height="46" rx="8" fill="#18181b"/>
+            <text x="410" y="128" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">Robot.actualizar()</text>
+
+            <path d="M370 146 V164 H210 V174" stroke="#ea580c" stroke-width="1.6"/>
+            <path d="M450 146 V164 H610 V174" stroke="#ea580c" stroke-width="1.6"/>
+
+            <rect x="120" y="174" width="180" height="34" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+            <text x="210" y="196" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="12" font-weight="600">Elevador (PIDF)</text>
+
+            <rect x="520" y="174" width="180" height="34" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+            <text x="610" y="196" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="12" font-weight="600">Garra (FSM)</text>
+          </svg>
+        </div>
+        <p>Hoy probamos <code>Robot</code> desde <code>Main</code>. Mañana usamos esa misma clase dentro de TeleOp y Autónomo.</p>
+      </div>
+    </section>
+
+    <!-- 26. Código clase Robot -->
+    <section class="slide" data-section="2.3 Subsistemas">
+      <div class="slide-inner">
+        <p class="eyebrow">Simple y directo</p>
+        <h2>Así queda <code>Robot.java</code></h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>Robot.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public class Robot {
+    public final Elevador elevador;
+    public final Garra garra;
+    private final List&lt;Mecanismo&gt; mecanismos;
+
+    public Robot() {
+        this.elevador = new Elevador();
+        this.garra = new Garra();
+        this.mecanismos = List.of(elevador, garra);
+    }
+
+    public void actualizar(double dt) {
+        for (Mecanismo m : mecanismos) {
+            m.actualizar(dt);
+        }
+    }
+
+    public void detenerTodo() {
+        for (Mecanismo m : mecanismos) {
+            m.detener();
+        }
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 27. Separador 2.4 -->
+    <section class="slide slide--section" data-section="2.4 Práctica">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 2.4 · 1 H 30 MIN</span>
+        <h1>Proyecto de Fase 1: Robot en consola</h1>
+        <p class="lead">Juntamos <code>Elevador</code> (PIDF + gravedad) y <code>Garra</code> (FSM) dentro de <code>Robot</code> y los vemos trabajar juntos.</p>
+      </div>
+    </section>
+
+    <!-- 28. Modelo físico del elevador -->
+    <section class="slide" data-section="2.4 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">Hacerlo más real</p>
+        <h2>Agregamos gravedad al <code>MotorSimulado</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Si restamos una fuerza constante hacia abajo (ej. <code>0.12</code>), el elevador se caerá cuando la potencia sea cero.</li>
+              <li>Así podrás ver en vivo por qué <strong><code>kF = 0.12</code></strong> lo mantiene quieto en el aire.</li>
+              <li>También ponemos un piso en <code>0</code> ticks para que no baje a números negativos.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>MotorConGravedad.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public void actualizar(double dt) {
+    double potenciaNeta = this.potencia - gravedad;
+    posicionTicks += potenciaNeta * velMaxTicksPorSeg * dt;
+
+    // El piso físico está en 0
+    if (posicionTicks < 0.0) {
+        posicionTicks = 0.0;
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29. Secuencia en Main -->
+    <section class="slide" data-section="2.4 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">Prueba completa</p>
+        <h2>Simulando una rutina en <code>Main</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>SimulacionRobot.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">Robot robot = new Robot();
+double dt = 0.05; // pasos de 50 ms
+
+robot.garra.cerrar();
+
+for (double t = 0.0; t <= 4.0; t += dt) {
+    if (robot.garra.estaCerrada() && t < 2.0) {
+        robot.elevador.irA(PosicionElevador.ALTO);
+    }
+    if (robot.elevador.estaEnObjetivo() && t >= 1.5 && t < 2.5) {
+        robot.garra.abrir();
+    }
+    if (robot.garra.estaAbierta() && t >= 2.5) {
+        robot.elevador.irA(PosicionElevador.REPOSO);
+    }
+
+    robot.actualizar(dt);
+    System.out.printf("t=%.2fs | %s | %s%n",
+        t, robot.elevador.obtenerEstado(), robot.garra.obtenerEstado());
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30. Salida esperada -->
+    <section class="slide" data-section="2.4 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">¿Funcionó?</p>
+        <h2>Lo que deberías ver en consola</h2>
+        <div class="code-wrap code-sm" style="margin-bottom: 14px;">
+          <div class="code-header"><span>Consola de Android Studio</span></div>
+          <pre><code>t=0.05s | Elevador[pos=0, obj=0, err=0, pot=0.12]       | Garra[CERRANDO]
+t=0.40s | Elevador[pos=44, obj=1200, err=1156, pot=1.0] | Garra[CERRADA]
+t=1.20s | Elevador[pos=1189, obj=1200, err=11, pot=0.14]| Garra[CERRADA]
+t=1.55s | Elevador[pos=1198, obj=1200, err=2, pot=0.12] | Garra[ABRIENDO]
+t=1.90s | Elevador[pos=1200, obj=1200, err=0, pot=0.12] | Garra[ABIERTA]
+t=2.60s | Elevador[pos=1020, obj=0, err=-1020, pot=-1.0]| Garra[ABIERTA]</code></pre>
+        </div>
+        <p><strong>Experimento rápido:</strong> pon <code>kF = 0.0</code> y vuelve a correr. Verás cómo el elevador ya no logra llegar exacto a <code>1200</code>.</p>
+      </div>
+    </section>
+
+    <!-- 31. Entregable y cierre Fase 1 -->
+    <section class="slide" data-section="2.4 Práctica">
+      <div class="slide-inner">
+        <p class="eyebrow">Fin de la Fase 1</p>
+        <h2>Entrega del proyecto (20%) y salto al robot real</h2>
+        <div class="grid-2">
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Qué revisamos hoy</span>
+            <ul>
+              <li>Diagrama de estados de la <code>Garra</code> hecho antes de programar.</li>
+              <li><code>ControladorPIDF</code> propio llevando el <code>Elevador</code> a cada altura.</li>
+              <li>Nada de <code>sleep()</code> ni <code>while</code> bloqueantes.</li>
+              <li>Todo corriendo en <code>Robot</code> y subido a Git.</li>
+            </ul>
+          </div>
+          <div class="card card--accent">
+            <span class="card-tag card-tag--accent">Siguiente sesión · ¡Ya con robot!</span>
+            <h3>Sesión 3: FTC SDK y hardware real</h3>
+            <p>Cambiamos <code>MotorSimulado</code> por un motor real (<code>DcMotorEx</code>), aceleramos las lecturas con <strong>Bulk Reads</strong> y afinamos el elevador físico en vivo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-prev" aria-label="Anterior">← Anterior</button>
+      <span class="slide-counter" id="slide-counter">1 / 31</span>
+      <button class="nav-btn" id="btn-next" aria-label="Siguiente">Siguiente →</button>
+    </div>
+    <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>G</kbd> índice · <kbd>F</kbd> pantalla completa · <kbd>T</kbd> modo proyector</span>
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-overview">Índice</button>
+      <button class="nav-btn" id="btn-fullscreen">Pantalla completa</button>
+    </div>
+  </footer>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

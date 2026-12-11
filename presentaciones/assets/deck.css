@@ -1,0 +1,889 @@
+/* ==========================================================================
+   Minimalist 16:9 Presentation Engine — Java para FTC con Pedro Pathing
+   Fixed 1280x720 virtual slide canvas scaled smoothly to any viewport.
+   ========================================================================== */
+
+:root {
+	--stage-bg: #e6e5e1;
+	--stage-ink: #52525b;
+	--slide-bg: #ffffff;
+	--surface: #fafaf9;
+	--surface-muted: #f4f4f5;
+	--ink: #18181b;
+	--ink-secondary: #52525b;
+	--ink-muted: #a1a1aa;
+	--border: #e4e4e7;
+	--accent: #ea580c;
+	--accent-soft: #fff7ed;
+	--blue: #2563eb;
+	--blue-soft: #eff6ff;
+	--green: #16a34a;
+	--green-soft: #f0fdf4;
+	--red: #dc2626;
+	--red-soft: #fef2f2;
+	--code-bg: #16181d;
+	--code-border: #27272a;
+	--code-ink: #e4e4e7;
+
+	--font-sans:
+		"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+		Arial, sans-serif;
+	--font-mono:
+		"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco,
+		Consolas, monospace;
+
+	--slide-w: 1280px;
+	--slide-h: 720px;
+	--radius: 10px;
+	--radius-sm: 6px;
+}
+
+body.theater {
+	--stage-bg: #121214;
+	--stage-ink: #a1a1aa;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	background: var(--stage-bg);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+	transition: background 200ms ease;
+}
+
+/* ---------- Top Progress Bar (subtle on stage) ---------- */
+.progress-track {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: rgba(24, 24, 27, 0.08);
+	z-index: 120;
+}
+
+body.theater .progress-track {
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.progress-fill {
+	height: 100%;
+	width: 0%;
+	background: var(--accent);
+	transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Minimal Floating Stage Header ---------- */
+.deck-header {
+	position: fixed;
+	top: 10px;
+	left: 20px;
+	right: 20px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12.5px;
+	color: var(--stage-ink);
+	z-index: 100;
+	pointer-events: none;
+}
+
+.deck-header > * {
+	pointer-events: auto;
+}
+
+.deck-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	text-decoration: none;
+	color: var(--stage-ink);
+	font-weight: 500;
+	padding: 5px 10px;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.55);
+	backdrop-filter: blur(6px);
+	border: 1px solid rgba(24, 24, 27, 0.08);
+	transition:
+		color 150ms ease,
+		background 150ms ease;
+}
+
+body.theater .deck-brand {
+	background: rgba(24, 24, 27, 0.72);
+	border-color: rgba(255, 255, 255, 0.1);
+	color: #d4d4d8;
+}
+
+.deck-brand:hover {
+	color: var(--ink);
+	background: rgba(255, 255, 255, 0.9);
+}
+
+body.theater .deck-brand:hover {
+	color: #ffffff;
+	background: rgba(39, 39, 42, 0.9);
+}
+
+.deck-brand .dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--accent);
+	display: inline-block;
+}
+
+.deck-section-label {
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--stage-ink);
+	font-weight: 600;
+	opacity: 0.8;
+}
+
+/* ---------- 16:9 Presentation Stage ---------- */
+.deck {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 46px 28px 60px 28px;
+}
+
+/* Wrapper created by deck.js to hold the scaled 1280x720 frame */
+.slide-stage {
+	position: relative;
+	width: var(--slide-w);
+	height: var(--slide-h);
+	flex-shrink: 0;
+	transform-origin: center center;
+}
+
+/* ---------- Individual 16:9 Slide Canvas ---------- */
+.slide {
+	position: absolute;
+	inset: 0;
+	width: var(--slide-w);
+	height: var(--slide-h);
+	background: var(--slide-bg);
+	border-radius: 8px;
+	box-shadow:
+		0 1px 2px rgba(24, 24, 27, 0.06),
+		0 16px 40px rgba(24, 24, 27, 0.12);
+	border: 1px solid rgba(24, 24, 27, 0.08);
+	padding: 58px 72px 54px 72px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateX(18px);
+	transition:
+		opacity 200ms ease,
+		transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	overflow: hidden;
+}
+
+body.theater .slide {
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+.slide.active {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateX(0);
+}
+
+/* Subtle top/bottom slide chrome inside each 16:9 frame */
+.slide::before {
+	content: attr(data-section);
+	position: absolute;
+	top: 22px;
+	left: 72px;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ink-muted);
+}
+
+.slide::after {
+	content: attr(data-slide-num);
+	position: absolute;
+	bottom: 20px;
+	right: 72px;
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--ink-muted);
+}
+
+.slide--cover::before,
+.slide--section::before {
+	content: "JAVA PARA FTC · PEDRO PATHING 3.0.X";
+}
+
+.slide-inner {
+	width: 100%;
+	max-width: 1136px;
+	margin: 0 auto;
+}
+
+/* ---------- Typography (calibrated for 1280x720) ---------- */
+.eyebrow {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin: 0 0 10px 0;
+}
+
+h1 {
+	font-size: 52px;
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.08;
+	margin: 0 0 18px 0;
+	color: var(--ink);
+}
+
+h2 {
+	font-size: 34px;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1.16;
+	margin: 0 0 18px 0;
+	color: var(--ink);
+}
+
+h3 {
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	margin: 0 0 8px 0;
+	color: var(--ink);
+}
+
+p {
+	font-size: 17.5px;
+	line-height: 1.55;
+	color: var(--ink-secondary);
+	margin: 0 0 12px 0;
+}
+
+.lead {
+	font-size: 21px;
+	line-height: 1.5;
+	color: var(--ink-secondary);
+	max-width: 820px;
+}
+
+ul,
+ol {
+	margin: 0 0 12px 0;
+	padding-left: 22px;
+}
+
+li {
+	font-size: 16.5px;
+	line-height: 1.52;
+	color: var(--ink-secondary);
+	margin-bottom: 8px;
+}
+
+li strong {
+	color: var(--ink);
+	font-weight: 650;
+}
+
+code:not(pre code) {
+	font-family: var(--font-mono);
+	font-size: 0.85em;
+	background: var(--surface-muted);
+	color: var(--ink);
+	padding: 2px 6px;
+	border-radius: 4px;
+	border: 1px solid var(--border);
+}
+
+/* ---------- Special Slide Layouts ---------- */
+.slide--cover {
+	background: linear-gradient(135deg, #ffffff 0%, #fafaf9 100%);
+}
+
+.slide--cover .slide-inner {
+	max-width: 960px;
+}
+
+.cover-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 28px;
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 13px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--ink-secondary);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 999px;
+}
+
+.pill--accent {
+	color: var(--accent);
+	background: var(--accent-soft);
+	border-color: #fed7aa;
+}
+
+.slide--section {
+	background: #fafaf9;
+}
+
+.slide--section .slide-inner {
+	max-width: 900px;
+	border-left: 4px solid var(--accent);
+	padding-left: 34px;
+}
+
+.section-num {
+	font-family: var(--font-mono);
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--accent);
+	margin-bottom: 10px;
+	display: block;
+}
+
+/* ---------- Grids & Cards ---------- */
+.grid-2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 28px;
+	align-items: start;
+	margin-top: 8px;
+}
+
+.grid-2--wide-right {
+	grid-template-columns: 0.9fr 1.15fr;
+}
+
+.grid-2--wide-left {
+	grid-template-columns: 1.15fr 0.9fr;
+}
+
+.grid-3 {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+	margin-top: 12px;
+}
+
+.grid-4 {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px;
+	margin-top: 12px;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 18px 20px;
+}
+
+.card p,
+.card li {
+	font-size: 15px;
+	line-height: 1.48;
+}
+
+.card--muted {
+	background: var(--surface-muted);
+	border-color: transparent;
+}
+
+.card--good {
+	background: var(--green-soft);
+	border-color: #bbf7d0;
+}
+
+.card--bad {
+	background: var(--red-soft);
+	border-color: #fecaca;
+}
+
+.card--accent {
+	background: var(--accent-soft);
+	border-color: #fed7aa;
+}
+
+.card-tag {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	margin-bottom: 7px;
+}
+
+.card-tag--good {
+	color: var(--green);
+}
+.card-tag--bad {
+	color: var(--red);
+}
+.card-tag--accent {
+	color: var(--accent);
+}
+.card-tag--blue {
+	color: var(--blue);
+}
+
+/* ---------- Callout ---------- */
+.callout {
+	margin-top: 14px;
+	padding: 13px 18px;
+	border-left: 3px solid var(--accent);
+	background: var(--surface);
+	border-top: 1px solid var(--border);
+	border-right: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+	font-size: 15px;
+	line-height: 1.5;
+	color: var(--ink-secondary);
+}
+
+.callout strong {
+	color: var(--ink);
+}
+
+/* ---------- Tables ---------- */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 10px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	overflow: hidden;
+	font-size: 15px;
+}
+
+th,
+td {
+	text-align: left;
+	padding: 11px 15px;
+	border-bottom: 1px solid var(--border);
+	vertical-align: top;
+	line-height: 1.45;
+}
+
+th {
+	font-size: 11.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--ink-secondary);
+	background: var(--surface-muted);
+}
+
+tr:last-child td {
+	border-bottom: none;
+}
+
+/* ---------- Code Blocks ---------- */
+.code-wrap {
+	position: relative;
+	background: var(--code-bg);
+	border: 1px solid var(--code-border);
+	border-radius: var(--radius);
+	overflow: hidden;
+	margin-top: 4px;
+}
+
+.code-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 7px 14px;
+	border-bottom: 1px solid var(--code-border);
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+	color: #a1a1aa;
+	background: #1d2026;
+}
+
+.code-copy {
+	background: transparent;
+	border: 1px solid #3f3f46;
+	color: #d4d4d8;
+	font-family: var(--font-sans);
+	font-size: 11px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	cursor: pointer;
+	transition:
+		background 150ms ease,
+		color 150ms ease;
+}
+
+.code-copy:hover {
+	background: #27272a;
+	color: #ffffff;
+}
+
+pre {
+	margin: 0;
+	padding: 14px 16px;
+	overflow-x: auto;
+	font-family: var(--font-mono);
+	font-size: 13.5px;
+	line-height: 1.5;
+	color: var(--code-ink);
+	tab-size: 4;
+}
+
+.code-sm pre {
+	font-size: 12.2px;
+	line-height: 1.44;
+	padding: 12px 14px;
+}
+
+/* Syntax Highlighting Tokens */
+.tok-kw {
+	color: #fb923c;
+	font-weight: 500;
+}
+.tok-type {
+	color: #60a5fa;
+}
+.tok-ann {
+	color: #facc15;
+}
+.tok-str {
+	color: #4ade80;
+}
+.tok-num {
+	color: #c084fc;
+}
+.tok-cmt {
+	color: #71717a;
+	font-style: italic;
+}
+
+/* ---------- SVG Diagrams ---------- */
+.diagram-box {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.diagram-box svg {
+	width: 100%;
+	height: auto;
+	max-height: 360px;
+	display: block;
+}
+
+.diagram-caption {
+	margin-top: 8px;
+	font-size: 12px;
+	color: var(--ink-muted);
+	text-align: center;
+}
+
+/* ---------- Presentation Stage Footer Controls ---------- */
+.deck-footer {
+	position: fixed;
+	bottom: 10px;
+	left: 20px;
+	right: 20px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12.5px;
+	color: var(--stage-ink);
+	z-index: 100;
+	pointer-events: none;
+}
+
+.deck-footer > * {
+	pointer-events: auto;
+}
+
+.nav-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	background: rgba(255, 255, 255, 0.72);
+	backdrop-filter: blur(8px);
+	padding: 4px 6px;
+	border-radius: 8px;
+	border: 1px solid rgba(24, 24, 27, 0.09);
+}
+
+body.theater .nav-controls {
+	background: rgba(24, 24, 27, 0.78);
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav-btn {
+	background: transparent;
+	border: 1px solid transparent;
+	color: var(--ink-secondary);
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 5px;
+	font-family: var(--font-sans);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	transition:
+		background 140ms ease,
+		color 140ms ease;
+}
+
+body.theater .nav-btn {
+	color: #d4d4d8;
+}
+
+.nav-btn:hover:not(:disabled) {
+	background: rgba(24, 24, 27, 0.08);
+	color: var(--ink);
+}
+
+body.theater .nav-btn:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.12);
+	color: #ffffff;
+}
+
+.nav-btn:disabled {
+	opacity: 0.32;
+	cursor: not-allowed;
+}
+
+.slide-counter {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	color: var(--ink);
+	font-weight: 600;
+	min-width: 58px;
+	text-align: center;
+}
+
+body.theater .slide-counter {
+	color: #f4f4f5;
+}
+
+.kbd-hint {
+	font-size: 11.5px;
+	color: var(--stage-ink);
+	opacity: 0.85;
+}
+
+.kbd-hint kbd {
+	font-family: var(--font-mono);
+	font-size: 10.5px;
+	padding: 1px 5px;
+	border: 1px solid rgba(24, 24, 27, 0.16);
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.65);
+	color: var(--ink);
+}
+
+body.theater .kbd-hint kbd {
+	background: rgba(39, 39, 42, 0.85);
+	border-color: rgba(255, 255, 255, 0.16);
+	color: #e4e4e7;
+}
+
+/* ---------- Fullscreen Mode (edge-to-edge 16:9) ---------- */
+:fullscreen .deck {
+	padding: 0;
+}
+
+:fullscreen .deck-header,
+:fullscreen .deck-footer {
+	opacity: 0.15;
+	transition: opacity 200ms ease;
+}
+
+:fullscreen .deck-header:hover,
+:fullscreen .deck-footer:hover {
+	opacity: 1;
+}
+
+/* ---------- Overview Modal (Press G) ---------- */
+.overview-modal {
+	position: fixed;
+	inset: 0;
+	background: rgba(24, 24, 27, 0.74);
+	backdrop-filter: blur(4px);
+	z-index: 200;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 36px;
+}
+
+.overview-modal.open {
+	display: flex;
+}
+
+.overview-panel {
+	background: #fafaf9;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	width: 100%;
+	max-width: 1120px;
+	max-height: 84vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.overview-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--border);
+	background: #ffffff;
+}
+
+.overview-head h3 {
+	margin: 0;
+	font-size: 15px;
+}
+
+.overview-grid {
+	padding: 18px;
+	overflow-y: auto;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.overview-item {
+	background: #ffffff;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 13px 14px;
+	text-align: left;
+	cursor: pointer;
+	transition:
+		border-color 140ms ease,
+		transform 140ms ease;
+}
+
+.overview-item:hover {
+	border-color: var(--ink);
+	transform: translateY(-1px);
+}
+
+.overview-item.current {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+.overview-item .ov-num {
+	font-family: var(--font-mono);
+	font-size: 11px;
+	color: var(--accent);
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.overview-item .ov-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ink);
+	line-height: 1.35;
+}
+
+/* ---------- Print / Export to 16:9 PDF ---------- */
+@page {
+	size: 1280px 720px;
+	margin: 0;
+}
+
+@media print {
+	html,
+	body {
+		overflow: visible;
+		height: auto;
+		background: #ffffff !important;
+	}
+	.progress-track,
+	.deck-header,
+	.deck-footer,
+	.overview-modal {
+		display: none !important;
+	}
+	.deck {
+		position: static;
+		display: block;
+		padding: 0;
+	}
+	.slide-stage {
+		width: auto !important;
+		height: auto !important;
+		transform: none !important;
+	}
+	.slide {
+		position: relative !important;
+		opacity: 1 !important;
+		transform: none !important;
+		pointer-events: auto !important;
+		width: 1280px !important;
+		height: 720px !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		border: none !important;
+		page-break-after: always;
+		break-after: page;
+	}
+}
+
+@media (max-width: 760px) {
+	.kbd-hint {
+		display: none;
+	}
+}

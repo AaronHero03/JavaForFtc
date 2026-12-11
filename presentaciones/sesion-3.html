@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sesión 3 · FTC SDK, Bulk Reads y Subsistemas Reales</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+
+  <header class="deck-header">
+    <a class="deck-brand" href="index.html">
+      <span class="dot"></span>
+      <span>Sesión 3 · FTC SDK y Hardware</span>
+    </a>
+    <span class="deck-section-label" id="section-label"></span>
+  </header>
+
+  <main class="deck">
+
+    <!-- 1. Portada -->
+    <section class="slide slide--cover" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Fase 2 · ¡Pasamos al robot real!</p>
+        <h1>FTC SDK, Bulk Reads y Subsistemas Reales</h1>
+        <p class="lead">Conectamos el código de la Fase 1 al Control Hub, hacemos que las lecturas de sensores sean rápidas y afinamos nuestro elevador o brazo en vivo.</p>
+        <div class="cover-meta">
+          <span class="pill pill--accent">Sesión 3 de 4 · 6 horas</span>
+          <span class="pill">Android Studio</span>
+          <span class="pill">Control Hub + Panels / FTC Dashboard</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Agenda -->
+    <section class="slide" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Plan de hoy</p>
+        <h2>¿Qué vamos a ver?</h2>
+        <table>
+          <thead>
+            <tr><th>Bloque</th><th>Tema</th><th>Tiempo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>3.1</strong></td><td>Cómo corre un <code>OpMode</code>, <code>hardwareMap</code>, telemetría y control</td><td>1 h 15 min</td></tr>
+            <tr><td><strong>3.2</strong></td><td>Hacer el robot más rápido con <code>BulkCachingMode.MANUAL</code></td><td>1 h 00 min</td></tr>
+            <tr><td><strong>3.3</strong></td><td>Pasar nuestros subsistemas al robot real + límites de seguridad</td><td>1 h 45 min</td></tr>
+            <tr><td><strong>3.4</strong></td><td>Afinar el PIDF en vivo y probar el <code>TeleOp</code> completo</td><td>2 h 00 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Separador 3.1 -->
+    <section class="slide slide--section" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 3.1 · 1 H 15 MIN</span>
+        <h1>Cómo funciona el FTC SDK</h1>
+        <p class="lead">Conectar nuestro código con los motores reales, la pantalla de la Driver Station y los gamepads.</p>
+      </div>
+    </section>
+
+    <!-- 4. Puente Fase 1 -> Fase 2 -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">No empezamos de cero</p>
+        <h2>Qué se queda igual y qué cambia hoy</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="365" height="180" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+            <text x="42" y="50" fill="#166534" font-family="sans-serif" font-size="13.5" font-weight="700">SE QUEDA IGUAL (Fase 1)</text>
+            <text x="42" y="82" fill="#18181b" font-family="monospace" font-size="12">• ControladorPIDF</text>
+            <text x="42" y="108" fill="#18181b" font-family="monospace" font-size="12">• PosicionElevador (enum)</text>
+            <text x="42" y="134" fill="#18181b" font-family="monospace" font-size="12">• EstadoGarra + FSM sin esperas</text>
+            <text x="42" y="160" fill="#18181b" font-family="monospace" font-size="12">• Clase Robot y sus partes</text>
+
+            <path d="M385 110 H430" stroke="#ea580c" stroke-width="2"/>
+            <polygon points="430,105 440,110 430,115" fill="#ea580c"/>
+
+            <rect x="442" y="20" width="358" height="180" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+            <text x="464" y="50" fill="#ea580c" font-family="sans-serif" font-size="13.5" font-weight="700">SOLO CAMBIAMOS ESTAS PIEZAS</text>
+            <text x="464" y="82" fill="#18181b" font-family="monospace" font-size="12">MotorSimulado  ──▶ DcMotorEx</text>
+            <text x="464" y="108" fill="#18181b" font-family="monospace" font-size="12">posicionServo  ──▶ Servo</text>
+            <text x="464" y="134" fill="#18181b" font-family="monospace" font-size="12">Temporizador   ──▶ ElapsedTime</text>
+            <text x="464" y="160" fill="#18181b" font-family="monospace" font-size="12">System.out     ──▶ telemetry</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. OpMode iterativo vs LinearOpMode -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Dos formas de programar en FTC</p>
+        <h2><code>OpMode</code> vs. <code>LinearOpMode</code></h2>
+        <div class="grid-2">
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">El que usamos aquí</span>
+            <h3><code>OpMode</code></h3>
+            <ul>
+              <li>FTC llama a <code>loop()</code> una y otra vez por nosotros.</li>
+              <li>Te obliga a escribir código sin pausas desde el principio.</li>
+              <li>Combina perfecto con FSM, <code>Robot.update()</code> y Pedro Pathing.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="card-tag">La otra opción</span>
+            <h3><code>LinearOpMode</code></h3>
+            <ul>
+              <li>Todo va dentro de un solo <code>runOpMode()</code> con su propio <code>while</code>.</li>
+              <li>Hace muy fácil caer en la tentación de usar <code>sleep()</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Ciclo de vida OpMode -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Orden de ejecución</p>
+        <h2>¿Cuándo corre cada método del <code>OpMode</code>?</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="42" width="130" height="58" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="79" y="67" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="13" font-weight="700">init()</text>
+            <text x="79" y="86" text-anchor="middle" fill="#52525b" font-family="sans-serif" font-size="11">1 vez al INIT</text>
+
+            <path d="M144 71 H176" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="176,66 184,71 176,76" fill="#18181b"/>
+
+            <rect x="186" y="42" width="136" height="58" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
+            <text x="254" y="67" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="12.5" font-weight="700">init_loop()</text>
+            <text x="254" y="86" text-anchor="middle" fill="#52525b" font-family="sans-serif" font-size="11">esperando PLAY</text>
+
+            <path d="M322 71 H354" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="354,66 362,71 354,76" fill="#18181b"/>
+
+            <rect x="364" y="42" width="122" height="58" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="425" y="67" text-anchor="middle" fill="#166534" font-family="monospace" font-size="13" font-weight="700">start()</text>
+            <text x="425" y="86" text-anchor="middle" fill="#52525b" font-family="sans-serif" font-size="11">1 vez al PLAY</text>
+
+            <path d="M486 71 H518" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="518,66 526,71 518,76" fill="#18181b"/>
+
+            <rect x="528" y="42" width="130" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+            <text x="593" y="67" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="13" font-weight="700">loop()</text>
+            <text x="593" y="86" text-anchor="middle" fill="#52525b" font-family="sans-serif" font-size="11">todo el partido</text>
+
+            <path d="M658 71 H690" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="690,66 698,71 690,76" fill="#18181b"/>
+
+            <rect x="700" y="42" width="106" height="58" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="753" y="67" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="13" font-weight="700">stop()</text>
+            <text x="753" y="86" text-anchor="middle" fill="#52525b" font-family="sans-serif" font-size="11">al dar STOP</text>
+          </svg>
+        </div>
+        <p>En <code>init()</code> conectas motores, en <code>start()</code> reinicias relojes y en <code>loop()</code> actualizas el robot.</p>
+      </div>
+    </section>
+
+    <!-- 7. Anotaciones y hardwareMap -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Conectar motores y servos</p>
+        <h2><code>@TeleOp</code> y <code>hardwareMap</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><code>@TeleOp</code> o <code>@Autonomous</code> hace que tu programa aparezca en la lista de la Driver Station.</li>
+              <li>El nombre entre comillas en <code>hardwareMap.get(...)</code> debe coincidir <strong>letra por letra</strong> con el que configuraste en el teléfono/Driver Hub.</li>
+              <li>Usa <code>DcMotorEx</code> porque te da más información y control que <code>DcMotor</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>RegistroHardware.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">@TeleOp(name = "TeleOp Principal", group = "Competencia")
+public class TeleOpPrincipal extends OpMode {
+    private DcMotorEx motorElevador;
+    private Servo servoGarra;
+
+    @Override
+    public void init() {
+        motorElevador = hardwareMap.get(
+            DcMotorEx.class, "motorElevador"
+        );
+        servoGarra = hardwareMap.get(
+            Servo.class, "servoGarra"
+        );
+    }
+
+    @Override
+    public void loop() { /* ... */ }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Telemetría -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Ver qué está pasando</p>
+        <h2>Telemetría en la Driver Station</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Es el nuevo <code>System.out.println()</code>, pero aparece directo en la pantalla del control.</li>
+              <li>Muestra lo que te ayude a entender el robot: altura, estado de la garra y tiempo de vuelta.</li>
+              <li>No olvides llamar <code>telemetry.update()</code> al final de <code>loop()</code> para que la pantalla se refresque.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Telemetria.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">telemetry.addData("Elevador", robot.elevador.obtenerEstado());
+telemetry.addData("Garra",    robot.garra.obtenerEstado());
+telemetry.addData("Vuelta (ms)", "%.2f", loopTimeMs);
+telemetry.addData("Hz",          "%.1f", 1000.0 / loopTimeMs);
+telemetry.update();</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Gamepad y deadzone -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Leer el control</p>
+        <h2>Joysticks y zona muerta (<em>deadzone</em>)</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong>Detalle raro de FTC:</strong> empujar el joystick hacia arriba da <strong><code>-1.0</code></strong>, por eso ponemos un signo menos delante de <code>left_stick_y</code>.</li>
+              <li><strong>Deadzone:</strong> cuando sueltas un joystick usado, a veces se queda en <code>0.03</code>. Ignoramos números muy chiquitos para que el robot no se mueva solo.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>GamepadEjes.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">private double deadzone(double valor, double minimo) {
+    return Math.abs(valor) < minimo ? 0.0 : valor;
+}
+
+// Dentro de loop():
+double avance = deadzone(-gamepad1.left_stick_y, 0.05);
+double lado   = deadzone( gamepad1.left_stick_x, 0.05);
+double giro   = deadzone( gamepad1.right_stick_x, 0.05);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Detección de flancos -->
+    <section class="slide" data-section="3.1 FTC SDK">
+      <div class="slide-inner">
+        <p class="eyebrow">Botones sin rebotes</p>
+        <h2>Detectar un solo toque de botón</h2>
+        <div class="grid-2">
+          <div>
+            <p>Un toque rápido de dedo dura ~150 ms. Como <code>loop()</code> corre muy rápido, <code>if (gamepad1.a)</code> sería verdadero <strong>15 veces seguidas</strong> y la garra se volvería loca abriendo y cerrando.</p>
+            <p><strong>Truco:</strong> recuerda si el botón ya estaba apretado en la vuelta anterior.</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>ToqueUnico.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">private boolean prevA = false;
+
+@Override
+public void loop() {
+    boolean ahoraA = gamepad1.a;
+    boolean recienApretado = ahoraA && !prevA;
+    prevA = ahoraA;
+
+    if (recienApretado) {
+        robot.garra.alternar(); // solo corre 1 vez por toque
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Separador 3.2 -->
+    <section class="slide slide--section" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 3.2 · 1 HORA</span>
+        <h1>Bulk Reads: haz tu código 5 veces más rápido</h1>
+        <p class="lead">Por qué leer sensores uno por uno vuelve lento al robot y cómo arreglarlo en 6 líneas.</p>
+      </div>
+    </section>
+
+    <!-- 12. Cuello de botella Control Hub -->
+    <section class="slide" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <p class="eyebrow">¿Por qué se vuelve lento?</p>
+        <h2>Cada lectura al Hub cuesta tiempo</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Cada vez que llamas <code>getCurrentPosition()</code> o lees un sensor, el Control Hub tiene que hacer un viaje por cable interno (~3 ms cada uno).</li>
+              <li>Si haces 8 lecturas por vuelta, cada vuelta tarda <strong>25–40 ms</strong>.</li>
+              <li>Si el robot piensa lento, el PIDF rebota más y Pedro Pathing sigue peor las curvas.</li>
+            </ul>
+          </div>
+          <div class="diagram-box">
+            <svg viewBox="0 0 390 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="16" y="24" fill="#dc2626" font-family="sans-serif" font-size="12" font-weight="700">UNO POR UNO (~12-18 ms solo leyendo)</text>
+              <rect x="16" y="38" width="84" height="32" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="58" y="58" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="10.5">enc1 · 3ms</text>
+              <rect x="108" y="38" width="84" height="32" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="150" y="58" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="10.5">enc2 · 3ms</text>
+              <rect x="200" y="38" width="84" height="32" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="242" y="58" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="10.5">enc3 · 3ms</text>
+              <rect x="292" y="38" width="84" height="32" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="334" y="58" text-anchor="middle" fill="#991b1b" font-family="monospace" font-size="10.5">sw · 3ms</text>
+
+              <text x="16" y="122" fill="#16a34a" font-family="sans-serif" font-size="12" font-weight="700">BULK READ MANUAL (~3 ms por todos juntos)</text>
+              <rect x="16" y="136" width="128" height="38" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+              <text x="80" y="159" text-anchor="middle" fill="#166534" font-family="monospace" font-size="11" font-weight="600">1 viaje · 3ms</text>
+              <path d="M144 155 H174" stroke="#16a34a" stroke-width="1.5"/>
+              <rect x="176" y="136" width="200" height="38" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="276" y="159" text-anchor="middle" fill="#1e40af" font-family="sans-serif" font-size="11">enc1, enc2, enc3, sw al instante</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Qué son los Bulk Reads -->
+    <section class="slide" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <p class="eyebrow">La solución</p>
+        <h2>Pedir todos los sensores de un solo jalón</h2>
+        <p>Con <strong>Bulk Reads</strong>, el Hub nos manda un solo paquete con todos los encoders y sensores juntos. El resto de la vuelta solo lee esos datos ya guardados en memoria, casi en 0 ms.</p>
+        <div class="callout">
+          <strong>Resultado real:</strong> pasas de ~40 vueltas por segundo a <strong>150–250 vueltas por segundo</strong> sin cambiar ningún cable.
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Modos de BulkCachingMode -->
+    <section class="slide" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <p class="eyebrow">Opciones disponibles</p>
+        <h2>Los 3 modos de <code>BulkCachingMode</code></h2>
+        <table>
+          <thead>
+            <tr><th>Modo</th><th>Qué hace</th><th>¿Lo usamos?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>OFF</code></td><td>Pide cada sensor por separado (así viene por defecto).</td><td>No, es muy lento.</td></tr>
+            <tr><td><code>AUTO</code></td><td>Actualiza solo si lees dos veces el mismo sensor.</td><td>A veces hace lecturas de más.</td></tr>
+            <tr><td><strong><code>MANUAL</code></strong></td><td>Tú decides cuándo pedir datos nuevos con <code>clearBulkCache()</code>.</td><td><strong>Sí, es el mejor y más rápido.</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 15. Implementando BulkCachingMode.MANUAL -->
+    <section class="slide" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <p class="eyebrow">Solo 6 líneas</p>
+        <h2>Activar <code>BulkCachingMode.MANUAL</code> en <code>Robot</code></h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>Robot.java (Bulk Reads)</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">private final List&lt;LynxModule&gt; hubs;
+
+public Robot(HardwareMap hardwareMap) {
+    hubs = hardwareMap.getAll(LynxModule.class);
+    for (LynxModule hub : hubs) {
+        hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+    }
+    // Crear elevador, garra, etc...
+}
+
+public void update() {
+    // 1. Pedir datos frescos UNA SOLA VEZ al inicio de la vuelta
+    for (LynxModule hub : hubs) {
+        hub.clearBulkCache();
+    }
+    // 2. Actualizar todos los mecanismos
+    elevador.update();
+    garra.update();
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Medición de loop time -->
+    <section class="slide" data-section="3.2 Bulk Reads">
+      <div class="slide-inner">
+        <p class="eyebrow">Comprobarlo con números</p>
+        <h2>Medir cuánto tarda cada vuelta (<code>loop time</code>)</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Restamos el tiempo de esta vuelta menos el de la vuelta anterior.</li>
+              <li>Lo mostramos en pantalla para comparar antes y después de activar Bulk Reads.</li>
+              <li><strong>Buen número:</strong> menos de <strong>10 ms</strong> por vuelta (&gt; 100 Hz).</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>LoopTime.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">private long ultimoTiempoNs = 0;
+
+@Override
+public void start() {
+    ultimoTiempoNs = System.nanoTime();
+}
+
+@Override
+public void loop() {
+    long ahora = System.nanoTime();
+    double loopTimeMs = (ahora - ultimoTiempoNs) / 1e6;
+    ultimoTiempoNs = ahora;
+
+    robot.update();
+    telemetry.addData("Vuelta (ms)", "%.2f", loopTimeMs);
+    telemetry.update();
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Separador 3.3 -->
+    <section class="slide slide--section" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 3.3 · 1 H 45 MIN</span>
+        <h1>Subsistemas reales, seguridad y gráficas</h1>
+        <p class="lead">Conectar el elevador y la garra reales sin romper piezas y ver sus gráficas en vivo.</p>
+      </div>
+    </section>
+
+    <!-- 18. DcMotorEx configuración -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Preparar el motor</p>
+        <h2>Configurar un <code>DcMotorEx</code> real</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong><code>Direction</code>:</strong> asegúrate de que potencia positiva suba el elevador y sume ticks.</li>
+              <li><strong><code>BRAKE</code>:</strong> frena el motor cuando la potencia es 0 para que no se desplome.</li>
+              <li><strong><code>RUN_WITHOUT_ENCODER</code>:</strong> el encoder <em>sí sigue contando ticks</em>, pero apagamos el PID interno del Hub para usar el nuestro.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>ConfigMotor.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">motor = hardwareMap.get(DcMotorEx.class, "motorElevador");
+motor.setDirection(DcMotorEx.Direction.FORWARD);
+motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+
+// Poner el contador en 0 al empezar abajo
+motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+motor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. Por qué PIDF externo -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">¿Por qué nuestro propio PIDF?</p>
+        <h2>PIDF propio vs. <code>RUN_TO_POSITION</code></h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag"><code>RUN_TO_POSITION</code> (del Hub)</span>
+            <ul>
+              <li>No te deja meter fácil tu propia compensación de gravedad (<code>kF</code> / <code>cos</code>).</li>
+              <li>Es más difícil ver exactamente qué está haciendo por dentro.</li>
+            </ul>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Nuestro <code>ControladorPIDF</code></span>
+            <ul>
+              <li>Cambias <code>kP, kI, kD, kF</code> en vivo sin recompilar.</li>
+              <li>Puedes graficar error y potencia al instante y funciona igual que en Fase 1.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20. Soft limits y seguridad -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Cuidar la mecánica</p>
+        <h2>Límites de seguridad en código</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Un número mal puesto puede romper cuerdas o doblar el elevador en un segundo.</li>
+              <li>Pon siempre un mínimo y un máximo de ticks permitidos (<em>soft limits</em>).</li>
+              <li>En las primeras pruebas, baja la potencia máxima a <strong><code>0.35</code></strong> hasta estar 100% seguro de que sube para el lado correcto.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>Seguridad.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">public static final int MIN_TICKS = 0;
+public static final int MAX_TICKS = 1350;
+public static double MAX_POTENCIA = 0.4; // subir a 1.0 luego
+
+public void irA(int ticks) {
+    this.objetivoTicks = Math.max(MIN_TICKS, Math.min(MAX_TICKS, ticks));
+}
+
+// Al mandar potencia al motor:
+double segura = Math.max(-MAX_POTENCIA,
+                Math.min(MAX_POTENCIA, potCalculada));
+motor.setPower(segura);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. Homing y limit switch -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">¿Dónde está el cero?</p>
+        <h2>Reiniciar el elevador a 0 (<em>homing</em>)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Forma 1 · A mano antes de INIT</span>
+            <p>Bajas el elevador hasta el fondo antes de presionar <code>INIT</code> y haces <code>STOP_AND_RESET_ENCODER</code>.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">Forma 2 · Con sensor de tope</span>
+            <p>Un botón físico abajo detecta cuándo el elevador tocó fondo y vuelve a poner el cero solo, aunque las cuerdas se estiren.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. ElevadorReal.java -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Listo para el robot</p>
+        <h2><code>Elevador.java</code> con motor real</h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>Elevador.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public class Elevador {
+    public static double kP = 0.004, kI = 0.0, kD = 0.0002, kF = 0.12;
+    public static int objetivoTicks = 0;
+    private final DcMotorEx motor;
+    private final ControladorPIDF pidf;
+    private final ElapsedTime timer = new ElapsedTime();
+
+    public Elevador(HardwareMap hardwareMap) {
+        motor = hardwareMap.get(DcMotorEx.class, "motorElevador");
+        motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        pidf = new ControladorPIDF(kP, kI, kD, kF);
+    }
+
+    public void update() {
+        double dt = timer.seconds();
+        timer.reset();
+        pidf.setConstantes(kP, kI, kD, kF);
+        int actual = motor.getCurrentPosition();
+        double pot = pidf.calcular(objetivoTicks, actual, dt);
+        motor.setPower(pot);
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23. GarraReal.java -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Misma lógica, servo real</p>
+        <h2><code>Garra.java</code> con <code>Servo</code> y <code>ElapsedTime</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>Garra.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public class Garra {
+    public static double POS_ABIERTA = 0.25, POS_CERRADA = 0.78;
+    public static double TIEMPO_VIAJE = 0.30;
+
+    private final Servo servo;
+    private EstadoGarra estado = EstadoGarra.ABIERTA;
+    private final ElapsedTime timer = new ElapsedTime();
+
+    public Garra(HardwareMap hardwareMap) {
+        servo = hardwareMap.get(Servo.class, "servoGarra");
+    }
+
+    public void update() {
+        switch (estado) {
+            case CERRANDO:
+                servo.setPosition(POS_CERRADA);
+                if (timer.seconds() >= TIEMPO_VIAJE) estado = EstadoGarra.CERRADA;
+                break;
+            case ABRIENDO:
+                servo.setPosition(POS_ABIERTA);
+                if (timer.seconds() >= TIEMPO_VIAJE) estado = EstadoGarra.ABIERTA;
+                break;
+            default: break;
+        }
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. Panels y FTC Dashboard -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Afinar sin perder tiempo</p>
+        <h2>Panels y FTC Dashboard</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Te conectas al Wi-Fi del robot y abres una página en tu navegador.</li>
+              <li>Puedes <strong>cambiar <code>kP</code>, <code>kD</code>, <code>kF</code> y el objetivo en vivo</strong>, sin volver a compilar código cada vez.</li>
+              <li>Muestra gráficas en tiempo real de dónde quiere estar el elevador vs. dónde está de verdad.</li>
+            </ul>
+          </div>
+          <div class="card card--accent">
+            <span class="card-tag card-tag--accent">¿Cuál usamos?</span>
+            <h3>Panels o FTC Dashboard</h3>
+            <p>Pedro Pathing 3.0.x trae <strong>Panels</strong> integrado. Si tu proyecto usa FTC Dashboard, la idea es exactamente la misma.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 25. Graficación en vivo -->
+    <section class="slide" data-section="3.3 Hardware y Seguridad">
+      <div class="slide-inner">
+        <p class="eyebrow">Ver la curva en vivo</p>
+        <h2>Mandar datos a la gráfica</h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>TuningElevadorOpMode.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">// Agrega @Configurable (Panels) o @Config (FTC Dashboard)
+@TeleOp(name = "Tuner · Elevador PIDF", group = "Tuning")
+public class TuningElevadorOpMode extends OpMode {
+    private Robot robot;
+
+    @Override
+    public void init() {
+        robot = new Robot(hardwareMap);
+    }
+
+    @Override
+    public void loop() {
+        robot.update();
+
+        // Estas 4 líneas aparecen como gráficas en vivo:
+        telemetry.addData("Objetivo", Elevador.objetivoTicks);
+        telemetry.addData("Actual",   robot.elevador.getPosicion());
+        telemetry.addData("Error",    robot.elevador.getError());
+        telemetry.addData("Potencia", robot.elevador.getUltimaPotencia());
+        telemetry.update();
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26. Separador 3.4 -->
+    <section class="slide slide--section" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 3.4 · 2 HORAS</span>
+        <h1>Afinar el mecanismo y armar el TeleOp</h1>
+        <p class="lead">Receta paso a paso para ajustar el PIDF en el robot real y manejarlo con el control.</p>
+      </div>
+    </section>
+
+    <!-- 27. Procedimiento tuning PIDF -->
+    <section class="slide" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Receta en 4 pasos</p>
+        <h2>Cómo afinar tu elevador o brazo</h2>
+        <div class="grid-4">
+          <div class="card">
+            <span class="card-tag card-tag--accent">1. Sube kF</span>
+            <h3>Que no se caiga</h3>
+            <p>Deja <code>P=I=D=0</code> y sube <code>kF</code> de 0.02 en 0.02 hasta que el elevador flote quieto a media altura.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">2. Sube kP</span>
+            <h3>Que suba rápido</h3>
+            <p>Sube <code>kP</code> probando saltos de altura hasta que llegue rápido y apenas rebote un poquito.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">3. Sube kD</span>
+            <h3>Quita el rebote</h3>
+            <p>Agrega <code>kD</code> poco a poco hasta que frene limpio sin pasarse ni vibrar.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">4. ¿Y kI?</span>
+            <h3>Déjalo en 0</h3>
+            <p>Si <code>kF</code> y <code>kP</code> quedaron bien, casi nunca vas a necesitar <code>kI</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 28. Checklist de seguridad -->
+    <section class="slide" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Antes de darle PLAY</p>
+        <h2>Revisión rápida de seguridad</h2>
+        <div class="grid-2">
+          <div class="card card--bad">
+            <span class="card-tag card-tag--bad">Antes de probar</span>
+            <ul>
+              <li>Potencia máxima limitada al principio (<code>0.35–0.40</code>).</li>
+              <li>Sube el elevador con la mano y confirma en pantalla que los <strong>ticks suben</strong> (si bajan, invierte el motor).</li>
+              <li>Mantén un dedo listo sobre el botón <strong>STOP</strong>.</li>
+            </ul>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Cuando ya quedó bien</span>
+            <ul>
+              <li>Copia tus números ganadores de <code>kP, kD, kF</code> al código.</li>
+              <li>Guárdalos enseguida con un <code>git commit</code>.</li>
+              <li>Vuelve a probar con una batería un poco más descargada.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29. TeleOpReal.java -->
+    <section class="slide" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Todo junto</p>
+        <h2>Nuestro <code>TeleOpPrincipal.java</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>TeleOpPrincipal.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">@TeleOp(name = "TeleOp · Robot Real")
+public class TeleOpPrincipal extends OpMode {
+    private Robot robot;
+    private boolean prevA = false;
+    private long lastNs = 0;
+
+    @Override public void init()  { robot = new Robot(hardwareMap); }
+    @Override public void start() { lastNs = System.nanoTime(); }
+
+    @Override
+    public void loop() {
+        long now = System.nanoTime();
+        double loopMs = (now - lastNs) / 1e6;
+        lastNs = now;
+
+        // Alturas rápidas del elevador (Enum de Sesión 1)
+        if (gamepad2.dpad_down)  robot.elevador.irA(PosicionElevador.REPOSO);
+        if (gamepad2.dpad_left)  robot.elevador.irA(PosicionElevador.BAJO);
+        if (gamepad2.dpad_right) robot.elevador.irA(PosicionElevador.MEDIO);
+        if (gamepad2.dpad_up)    robot.elevador.irA(PosicionElevador.ALTO);
+
+        // Abrir / cerrar garra con 1 toque
+        if (gamepad2.a && !prevA) robot.garra.alternar();
+        prevA = gamepad2.a;
+
+        robot.update(); // incluye Bulk Reads
+        telemetry.addData("Vuelta (ms)", "%.2f", loopMs);
+        telemetry.addData("Elevador", robot.elevador.obtenerEstado());
+        telemetry.update();
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30. Diagnóstico rápido -->
+    <section class="slide" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Si algo sale mal</p>
+        <h2>Guía rápida para arreglar fallos</h2>
+        <table>
+          <thead><tr><th>¿Qué pasa?</th><th>Causa común</th><th>Cómo arreglarlo</th></tr></thead>
+          <tbody>
+            <tr><td>El elevador sale disparado al tope</td><td>El motor y el encoder van en sentidos opuestos</td><td>Cambia <code>Direction</code> y prueba primero con potencia baja</td></tr>
+            <tr><td>El motor vibra o zumba quieto</td><td>Mucho <code>kD</code> o mucho <code>kP</code></td><td>Baja <code>kD</code> a la mitad</td></tr>
+            <tr><td>Las vueltas tardan más de 25 ms</td><td>Falta <code>clearBulkCache()</code> o hay sensores lentos</td><td>Revisa que <code>BulkCachingMode.MANUAL</code> esté activo en todos los Hubs</td></tr>
+            <tr><td>Un botón se activa muchas veces</td><td>Falta revisar el estado anterior del botón</td><td>Usa <code>ahora &amp;&amp; !prev</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 31. Entregable Sesión 3 -->
+    <section class="slide" data-section="3.4 Tuning y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Cierre de Sesión 3</p>
+        <h2>¿Qué entregamos hoy?</h2>
+        <div class="grid-2">
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Checklist (10%)</span>
+            <ul>
+              <li><code>TeleOp</code> controlando el robot real con la clase <code>Robot</code>.</li>
+              <li>Bulk Reads activos y <code>loop time</code> visible en pantalla.</li>
+              <li>Elevador o brazo afinado con captura de su gráfica.</li>
+              <li>Constantes guardadas en Git.</li>
+            </ul>
+          </div>
+          <div class="card card--accent">
+            <span class="card-tag card-tag--accent">Última sesión · Sesión 4</span>
+            <h3>Pedro Pathing y Autónomo</h3>
+            <p>Calibramos el <strong>Pinpoint</strong>, corremos <strong>AutoTune</strong>, trazamos curvas Bézier y armamos el autónomo final para ambas alianzas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-prev" aria-label="Anterior">← Anterior</button>
+      <span class="slide-counter" id="slide-counter">1 / 31</span>
+      <button class="nav-btn" id="btn-next" aria-label="Siguiente">Siguiente →</button>
+    </div>
+    <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>G</kbd> índice · <kbd>F</kbd> pantalla completa · <kbd>T</kbd> modo proyector</span>
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-overview">Índice</button>
+      <button class="nav-btn" id="btn-fullscreen">Pantalla completa</button>
+    </div>
+  </footer>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

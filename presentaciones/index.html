@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentaciones · Java para FTC con Pedro Pathing</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+  <style>
+    html, body { overflow: auto; background: #fafaf9; }
+    .hub {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 64px 28px 80px;
+    }
+    .hub-header {
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 28px;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .session-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px 28px;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+    .session-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(24, 24, 27, 0.06);
+    }
+    .session-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .session-phase {
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .session-hours {
+      color: var(--ink-muted);
+    }
+    .session-card h2 {
+      font-size: 1.35rem;
+      margin: 0 0 10px 0;
+    }
+    .session-card p {
+      font-size: 0.95rem;
+      margin: 0 0 18px 0;
+    }
+    .session-cta {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hub-footer {
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+    }
+    @media (max-width: 760px) {
+      .hub-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hub">
+    <header class="hub-header">
+      <p class="eyebrow">Curso Intensivo · Android Studio · Pedro Pathing 3.0.x</p>
+      <h1>Java para FIRST Tech Challenge</h1>
+      <p class="lead">Diapositivas de las 4 sesiones del curso (24 horas en total). Cada sesión incluye ejemplos de código Java, diagramas simples y guías de práctica.</p>
+      <div class="cover-meta">
+        <span class="pill pill--accent">4 sesiones · 6 h c/u</span>
+        <span class="pill">Fase 1: Lógica en consola</span>
+        <span class="pill">Fase 2: Robot real + Pedro Pathing</span>
+        <span class="pill">Atajos: ← → · G (índice) · F (pantalla completa) · T (modo proyector)</span>
+      </div>
+    </header>
+
+    <section class="hub-grid">
+      <a class="session-card" href="sesion-1.html">
+        <div>
+          <div class="session-meta">
+            <span class="session-phase">Fase 1 · Sesión 01</span>
+            <span class="session-hours">6 horas · 34 diapositivas</span>
+          </div>
+          <h2>Repaso de Java y POO</h2>
+          <p>Android Studio, Quickstart de Pedro, Git, variables, condiciones, ciclos, métodos, clases, objetos, herencia, interfaces y enums.</p>
+        </div>
+        <span class="session-cta">Abrir presentación →</span>
+      </a>
+
+      <a class="session-card" href="sesion-2.html">
+        <div>
+          <div class="session-meta">
+            <span class="session-phase">Fase 1 · Sesión 02</span>
+            <span class="session-hours">6 horas · 31 diapositivas</span>
+          </div>
+          <h2>FSM, Control PIDF y Subsistemas</h2>
+          <p>Código sin esperas, relojes, máquinas de estados, control PIDF explicado fácil y simulación completa del robot en consola.</p>
+        </div>
+        <span class="session-cta">Abrir presentación →</span>
+      </a>
+
+      <a class="session-card" href="sesion-3.html">
+        <div>
+          <div class="session-meta">
+            <span class="session-phase">Fase 2 · Sesión 03</span>
+            <span class="session-hours">6 horas · 31 diapositivas</span>
+          </div>
+          <h2>FTC SDK, Bulk Reads y Subsistemas Reales</h2>
+          <p>Cómo corre un OpMode, conectar motores y servos, botones sin rebotes, Bulk Reads para acelerar el robot y afinación PIDF en vivo.</p>
+        </div>
+        <span class="session-cta">Abrir presentación →</span>
+      </a>
+
+      <a class="session-card" href="sesion-4.html">
+        <div>
+          <div class="session-meta">
+            <span class="session-phase">Fase 2 · Sesión 04</span>
+            <span class="session-hours">6 horas · 31 diapositivas</span>
+          </div>
+          <h2>Pedro Pathing 3.0.x y Autónomo Completo</h2>
+          <p>Odómetro Pinpoint, mapa 144×144, AutoTune, Foresight, curvas Bézier, Follower, autónomo con FSM para ambas alianzas y driveOrHold().</p>
+        </div>
+        <span class="session-cta">Abrir presentación →</span>
+      </a>
+    </section>
+
+    <footer class="hub-footer">
+      <span>Imprimir a PDF: abre cualquier sesión y presiona <kbd>Ctrl</kbd> + <kbd>P</kbd>.</span>
+      <span>100% autocontenido · funciona sin conexión a internet.</span>
+    </footer>
+  </main>
+</body>
+</html>

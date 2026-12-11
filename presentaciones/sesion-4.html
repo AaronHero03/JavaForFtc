@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sesión 4 · Pedro Pathing 3.0.x y Autónomo Completo</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+
+  <header class="deck-header">
+    <a class="deck-brand" href="index.html">
+      <span class="dot"></span>
+      <span>Sesión 4 · Pedro Pathing y Autónomo</span>
+    </a>
+    <span class="deck-section-label" id="section-label"></span>
+  </header>
+
+  <main class="deck">
+
+    <!-- 1. Portada -->
+    <section class="slide slide--cover" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Fase 2 · Recta final en cancha</p>
+        <h1>Pedro Pathing 3.0.x y Autónomo Completo</h1>
+        <p class="lead">Calibramos el odómetro Pinpoint, trazamos curvas suaves, juntamos el chasis con nuestros subsistemas en una FSM y armamos un autónomo para ambas alianzas.</p>
+        <div class="cover-meta">
+          <span class="pill pill--accent">Sesión 4 de 4 · 6 horas</span>
+          <span class="pill">Android Studio</span>
+          <span class="pill">Pedro Pathing 3.0.x</span>
+          <span class="pill">Proyecto Final (40%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Agenda -->
+    <section class="slide" data-section="Inicio">
+      <div class="slide-inner">
+        <p class="eyebrow">Plan de hoy</p>
+        <h2>¿Qué vamos a ver?</h2>
+        <table>
+          <thead>
+            <tr><th>Bloque</th><th>Tema</th><th>Tiempo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>4.1</strong></td><td>Pinpoint, coordenadas de la cancha, AutoTune y Foresight</td><td>1 h 30 min</td></tr>
+            <tr><td><strong>4.2</strong></td><td><code>Pose</code>, <code>PoseFactory</code>, curvas Bézier, <code>PathChain</code> y <code>Follower</code></td><td>1 h 30 min</td></tr>
+            <tr><td><strong>4.3</strong></td><td>Autónomo con FSM y <code>driveOrHold()</code> en TeleOp</td><td>1 h 00 min</td></tr>
+            <tr><td><strong>4.4</strong></td><td>Proyecto final y pruebas en cancha (Roja y Azul)</td><td>2 h 00 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Separador 4.1 -->
+    <section class="slide slide--section" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 4.1 · 1 H 30 MIN</span>
+        <h1>Saber dónde está el robot y calibrarlo</h1>
+        <p class="lead">Primero le enseñamos al robot a ubicarse en la cancha; después afinamos cómo se mueve.</p>
+      </div>
+    </section>
+
+    <!-- 4. Por qué Pedro Pathing -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">Por qué usamos esta librería</p>
+        <h2>¿Qué hace especial a Pedro Pathing 3.0.x?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Se corrige solo</span>
+            <h3>No va a ciegas</h3>
+            <p>Si una llanta patina o el robot roza algo, vuelve solo a la ruta en lugar de perderse.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">Curvas suaves</span>
+            <h3>Sin frenones</h3>
+            <p>Usa curvas Bézier para esquivar obstáculos sin detenerse en cada esquina.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">Fácil de calibrar</span>
+            <h3>AutoTune + Foresight</h3>
+            <p>Te ayuda a sacar las constantes rápido y anticipa las curvas para no salirse del camino.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Localización con Pinpoint -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">El GPS del robot</p>
+        <h2>Localización con goBILDA Pinpoint</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Es una pequeña placa con su propio chip y giroscopio que se conecta por <strong>I2C</strong> al Control Hub.</li>
+              <li>Lee dos ruedas libres (*dead wheels*) que tocan el piso y calcula <code>(x, y, ángulo)</code> todo el tiempo.</li>
+              <li>Como hace las cuentas aparte, no vuelve lento al Control Hub.</li>
+            </ul>
+          </div>
+          <div class="card card--muted">
+            <span class="card-tag card-tag--blue">Ventaja práctica</span>
+            <h3>Menos cables, más velocidad</h3>
+            <p>Deja libres los puertos de encoder de tus motores y le entrega a Pedro Pathing la posición exacta del robot miles de veces por segundo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Offsets y verificación del Pinpoint -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">Medidas del chasis</p>
+        <h2>Offsets del Pinpoint y prueba a mano</h2>
+        <div class="grid-2">
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="70" y="35" width="220" height="180" rx="12" fill="#fafaf9" stroke="#18181b" stroke-width="2"/>
+              <path d="M180 35 V12" stroke="#ea580c" stroke-width="2"/>
+              <polygon points="175,16 180,6 185,16" fill="#ea580c"/>
+              <text x="192" y="20" fill="#ea580c" font-family="monospace" font-size="11" font-weight="700">+X (Frente)</text>
+
+              <circle cx="180" cy="125" r="5" fill="#18181b"/>
+              <text x="190" y="129" fill="#52525b" font-family="sans-serif" font-size="10.5">Centro</text>
+
+              <rect x="115" y="98" width="16" height="54" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+              <line x1="131" y1="125" x2="175" y2="125" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="104" y="88" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="10.5">Pod X (offset Y)</text>
+
+              <rect x="153" y="168" width="54" height="16" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+              <line x1="180" y1="130" x2="180" y2="168" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="180" y="204" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="10.5">Pod Y (offset X)</text>
+            </svg>
+            <div class="diagram-caption">Mide qué tan lejos está cada rueda muerta del centro del robot</div>
+          </div>
+          <div>
+            <h3>Prueba rápida antes de calibrar</h3>
+            <ol>
+              <li>Empuja el robot <strong>hacia adelante</strong> → <code>X</code> debe subir.</li>
+              <li>Empuja el robot <strong>a la izquierda</strong> → <code>Y</code> debe subir.</li>
+              <li>Gíralo <strong>hacia la izquierda (CCW)</strong> → el ángulo debe subir.</li>
+              <li>Empújalo 48 pulgadas rectas y revisa que en pantalla marque ~48".</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Sistema de coordenadas 144x144 -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">El mapa de la cancha</p>
+        <h2>Coordenadas de Pedro Pathing</h2>
+        <div class="grid-2">
+          <div class="diagram-box">
+            <svg viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="55" y="25" width="240" height="210" fill="#ffffff" stroke="#18181b" stroke-width="1.8"/>
+              <line x1="95" y1="25" x2="95" y2="235" stroke="#f4f4f5"/>
+              <line x1="135" y1="25" x2="135" y2="235" stroke="#f4f4f5"/>
+              <line x1="175" y1="25" x2="175" y2="235" stroke="#e4e4e7" stroke-dasharray="4 3"/>
+              <line x1="215" y1="25" x2="215" y2="235" stroke="#f4f4f5"/>
+              <line x1="255" y1="25" x2="255" y2="235" stroke="#f4f4f5"/>
+
+              <line x1="55" y1="60" x2="295" y2="60" stroke="#f4f4f5"/>
+              <line x1="55" y1="95" x2="295" y2="95" stroke="#f4f4f5"/>
+              <line x1="55" y1="130" x2="295" y2="130" stroke="#e4e4e7" stroke-dasharray="4 3"/>
+              <line x1="55" y1="165" x2="295" y2="165" stroke="#f4f4f5"/>
+              <line x1="55" y1="200" x2="295" y2="200" stroke="#f4f4f5"/>
+
+              <circle cx="55" cy="235" r="5" fill="#ea580c"/>
+              <text x="48" y="256" fill="#ea580c" font-family="monospace" font-size="11.5" font-weight="700">(0, 0)</text>
+              <text x="295" y="256" text-anchor="end" fill="#18181b" font-family="monospace" font-size="11">(144, 0) +X</text>
+              <text x="48" y="20" fill="#18181b" font-family="monospace" font-size="11">(0, 144) +Y</text>
+
+              <circle cx="175" cy="130" r="24" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+              <path d="M175 130 H212" stroke="#ea580c" stroke-width="2"/>
+              <polygon points="212,125 220,130 212,135" fill="#ea580c"/>
+              <text x="225" y="134" fill="#ea580c" font-family="monospace" font-size="11" font-weight="600">0 rad</text>
+              <text x="175" y="96" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="10.5">π/2 (90°)</text>
+            </svg>
+          </div>
+          <div>
+            <ul>
+              <li>La cancha completa mide <strong>144 × 144 pulgadas</strong> (6 × 6 cuadros de 24").</li>
+              <li>El punto <code>(0, 0)</code> está en la esquina inferior izquierda.</li>
+              <li>Las posiciones van en <strong>pulgadas</strong> y los ángulos en <strong>radianes</strong> (escribe <code>Math.toRadians(90)</code> para no confundirte).</li>
+              <li><code>0 rad</code> apunta hacia <code>+X</code> y crece girando a la izquierda.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. AutoTune -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">Ajustar el chasis</p>
+        <h2>AutoTune: calibrar el robot en pocos minutos</h2>
+        <div class="grid-2">
+          <div>
+            <p><strong>AutoTune</strong> (y los programas de prueba del Quickstart) mueven el robot para medir cómo acelera y gira, y te ayudan a ajustar 4 cosas:</p>
+            <ul>
+              <li><strong>Translational:</strong> corrige si se desvía en X o Y.</li>
+              <li><strong>Heading:</strong> mantiene o corrige el ángulo.</li>
+              <li><strong>Drive:</strong> controla la velocidad a lo largo del camino.</li>
+              <li><strong>Centripetal:</strong> evita que derrape hacia afuera en las curvas.</li>
+            </ul>
+          </div>
+          <div class="card card--accent">
+            <span class="card-tag card-tag--accent">Tip importante</span>
+            <h3>Calibra con el robot armado</h3>
+            <p>Haz el tuning cuando el robot ya tenga su peso real y sus llantas finales. Si luego agregas mucho peso, vuelve a revisar los valores.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Foresight -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">Manejar como un piloto</p>
+        <h2>¿Qué es <em>Foresight</em>?</h2>
+        <div class="diagram-box" style="margin-bottom: 14px;">
+          <svg viewBox="0 0 820 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 140 C220 140 310 35 470 40 C600 44 680 125 760 125" stroke="#e4e4e7" stroke-width="6" fill="none"/>
+            <path d="M50 140 C220 140 310 35 470 40 C600 44 680 125 760 125" stroke="#2563eb" stroke-width="2" fill="none"/>
+
+            <rect x="195" y="102" width="38" height="38" rx="6" transform="rotate(-24 195 102)" fill="#18181b"/>
+            <text x="180" y="164" fill="#18181b" font-family="sans-serif" font-size="12" font-weight="600">Dónde está ahora</text>
+
+            <circle cx="388" cy="48" r="9" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+            <path d="M232 108 L378 51" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="395" y="28" fill="#ea580c" font-family="sans-serif" font-size="12" font-weight="700">Hacia dónde mira (Foresight)</text>
+            <text x="485" y="88" fill="#52525b" font-family="sans-serif" font-size="11.5">Ve la curva antes de llegar y frena</text>
+            <text x="485" y="106" fill="#52525b" font-family="sans-serif" font-size="11.5">a tiempo para no derrapar</text>
+          </svg>
+        </div>
+        <p>Igual que al manejar un coche: no miras el piso justo debajo de tus llantas, miras un poco más adelante para tomar bien la curva.</p>
+      </div>
+    </section>
+
+    <!-- 10. Verificación API vigente -->
+    <section class="slide" data-section="4.1 Localización y Tuning">
+      <div class="slide-inner">
+        <p class="eyebrow">Antes de escribir las rutas</p>
+        <h2>Revisa los nombres exactos de tu versión</h2>
+        <div class="callout">
+          <strong>Importante:</strong> Pedro Pathing 3.0.x se actualiza seguido. Antes de programar, confirma en la documentación y en el Quickstart los nombres exactos de <code>PoseFactory</code>, <code>Follower</code> y <code>driveOrHold()</code>.
+        </div>
+        <p style="margin-top: 16px;">En Android Studio puedes usar <strong><code>Ctrl + Space</code></strong> para ver qué métodos existen y <strong><code>Ctrl + Click</code></strong> para ver cómo se usan.</p>
+      </div>
+    </section>
+
+    <!-- 11. Separador 4.2 -->
+    <section class="slide slide--section" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 4.2 · 1 H 30 MIN</span>
+        <h1>Trazar caminos con <code>Pose</code>, Bézier y <code>Follower</code></h1>
+        <p class="lead">Cómo dibujar rutas suaves, girar mientras avanzas y hacer que sirvan para alianza roja y azul.</p>
+      </div>
+    </section>
+
+    <!-- 12. Pose y PoseFactory -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Roja y Azul sin duplicar</p>
+        <h2><code>Pose</code> y <code>PoseFactory</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Si escribes a mano todas las coordenadas para Roja y aparte para Azul, cualquier ajuste te va a dar el doble de trabajo.</li>
+              <li>Mejor escribe tus puntos una sola vez y usa <strong><code>PoseFactory</code></strong> (o espejo de coordenadas) para voltearlos cuando cambies de alianza.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>PuntosAuto.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Definimos los puntos una sola vez
+Pose inicioBase  = new Pose(9.0, 60.0, Math.toRadians(0));
+Pose anotarBase  = new Pose(38.0, 72.0, Math.toRadians(0));
+Pose recogerBase = new Pose(24.0, 24.0, Math.toRadians(180));
+
+// Si toca alianza contraria, los volteamos automáticamente
+// (revisar el método exacto en tu versión 3.0.x):
+Pose inicio = (alianza == Alianza.AZUL)
+    ? inicioBase
+    : PoseFactory.mirrorPose(inicioBase);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Líneas vs Curvas Bézier -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Dibujar el recorrido</p>
+        <h2>Líneas rectas vs. Curvas Bézier</h2>
+        <div class="grid-2">
+          <div class="diagram-box">
+            <svg viewBox="0 0 380 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="148" y="96" width="84" height="58" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="190" y="129" text-anchor="middle" fill="#991b1b" font-family="sans-serif" font-size="11">Obstáculo</text>
+
+              <line x1="42" y1="185" x2="185" y2="32" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="185" y1="32" x2="338" y2="175" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+              <path d="M42 185 Q185 32 338 175" stroke="#ea580c" stroke-width="3" fill="none"/>
+
+              <circle cx="42" cy="185" r="6" fill="#18181b"/>
+              <text x="42" y="208" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="11">P0 (Inicio)</text>
+
+              <circle cx="185" cy="32" r="6" fill="#2563eb"/>
+              <text x="185" y="20" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="11">P1 (Imán)</text>
+
+              <circle cx="338" cy="175" r="6" fill="#16a34a"/>
+              <text x="334" y="200" text-anchor="middle" fill="#166534" font-family="monospace" font-size="11">P2 (Meta)</text>
+            </svg>
+          </div>
+          <div>
+            <ul>
+              <li><strong><code>BezierLine</code>:</strong> línea recta directa cuando el camino está libre.</li>
+              <li><strong><code>BezierCurve</code>:</strong> el punto intermedio <code>P1</code> jala la curva como un imán para rodear obstáculos sin chocar.</li>
+              <li>El robot no pasa justo encima de <code>P1</code>; solo se curva hacia él.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Visualizador de trayectorias -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Probar antes de subir código</p>
+        <h2>El Visualizador de Pedro Pathing</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag card-tag--accent">1. Dibuja</span>
+            <h3>visualizer.pedropathing.com</h3>
+            <p>Arrastra puntos sobre el mapa de la cancha y revisa que tu robot no choque con nada.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--blue">2. Simula</span>
+            <h3>Ve cómo gira</h3>
+            <p>Reproduce la animación para asegurarte de que ningún brazo pegue contra las paredes.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag card-tag--good">3. Copia</span>
+            <h3>Pega en Android Studio</h3>
+            <p>Lleva las coordenadas a tu proyecto y pruébalas primero despacio en cancha.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Path y PathChain -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Armar rutas en código</p>
+        <h2>Crear un <code>PathChain</code></h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>TrayectoriasAuto.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">// Camino 1: línea recta para anotar la primera pieza
+PathChain irAAnotar = follower.pathBuilder()
+    .addPath(new BezierLine(inicio, anotar))
+    .setLinearHeadingInterpolation(inicio.getHeading(), anotar.getHeading())
+    .build();
+
+// Camino 2: curva para rodear el obstáculo e ir a recoger
+PathChain irARecoger = follower.pathBuilder()
+    .addPath(new BezierCurve(anotar, controlEsquive, recoger))
+    .setLinearHeadingInterpolation(anotar.getHeading(), recoger.getHeading())
+    .build();</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Interpolación de heading -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Hacia dónde mira el robot</p>
+        <h2>3 formas de girar durante el camino</h2>
+        <table>
+          <thead>
+            <tr><th>Tipo</th><th>Qué hace</th><th>Cuándo sirve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lineal</strong> (<code>setLinearHeadingInterpolation</code>)</td><td>Gira poco a poco desde el ángulo inicial hasta el ángulo final.</td><td>Casi siempre: llegas ya volteado hacia donde vas a anotar.</td></tr>
+            <tr><td><strong>Constante</strong> (<code>setConstantHeadingInterpolation</code>)</td><td>Se queda viendo siempre al mismo lado.</td><td>Cuando te mueves de ladito pegado a una pared.</td></tr>
+            <tr><td><strong>Tangencial</strong> (<code>setTangentHeadingInterpolation</code>)</td><td>El frente del robot sigue la dirección de la curva, como un coche.</td><td>Recorridos largos donde solo quieres ir rápido.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 17. Acciones en movimiento -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">Ahorrar segundos</p>
+        <h2>Subir el elevador mientras todavía avanzas</h2>
+        <div class="grid-2">
+          <div>
+            <p>El autónomo dura solo <strong>30 segundos</strong>. Si esperas a estacionarte para recién empezar a subir el elevador, pierdes mucho tiempo.</p>
+            <ul>
+              <li>Lanza <code>robot.elevador.irA(ALTO)</code> al arrancar el camino o a mitad de la curva con un callback.</li>
+              <li>Como nuestro código no tiene pausas, el chasis y el elevador se mueven <strong>a la vez</strong>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>EnMovimiento.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// Opción 1: mandarlos al mismo tiempo
+follower.followPath(irAAnotar, true);
+robot.elevador.irA(PosicionElevador.ALTO);
+
+// Opción 2: disparar la acción al 35% del recorrido
+PathChain ruta = follower.pathBuilder()
+    .addPath(new BezierLine(inicio, anotar))
+    .addParametricCallback(0.35, () ->
+        robot.elevador.irA(PosicionElevador.ALTO)
+    )
+    .build();</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. El rol de Follower -->
+    <section class="slide" data-section="4.2 Trayectorias">
+      <div class="slide-inner">
+        <p class="eyebrow">El conductor automático</p>
+        <h2>Las 4 llamadas clave de <code>Follower</code></h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li><strong><code>setStartingPose(inicio)</code>:</strong> le dices en <code>init()</code> dónde pusiste el robot en la cancha.</li>
+              <li><strong><code>followPath(ruta)</code>:</strong> lo llamas 1 vez cuando quieres empezar a moverte.</li>
+              <li><strong><code>follower.update()</code>:</strong> lo llamas <strong>en cada vuelta</strong> de <code>loop()</code> para que mueva las ruedas.</li>
+              <li><strong><code>!follower.isBusy()</code>:</strong> te avisa cuando ya llegó.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>UsoFollower.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">// En init():
+follower = Constants.createFollower(hardwareMap);
+follower.setStartingPose(inicio);
+
+// Para empezar una ruta:
+follower.followPath(irAAnotar, true);
+
+// En CADA vuelta de loop():
+follower.update();
+
+if (!follower.isBusy()) {
+    // ¡Ya llegó al final de la ruta!
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. Separador 4.3 -->
+    <section class="slide slide--section" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 4.3 · 1 HORA</span>
+        <h1>Juntamos todo: FSM de Autónomo y TeleOp</h1>
+        <p class="lead">Unimos Pedro Pathing con nuestra clase <code>Robot</code> usando la misma FSM de la Sesión 2.</p>
+      </div>
+    </section>
+
+    <!-- 20. Arquitectura del Autónomo -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Cómo encajan las piezas</p>
+        <h2>Mapa completo del Autónomo</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="295" y="14" width="230" height="44" rx="8" fill="#18181b"/>
+            <text x="410" y="41" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">AutonomoOpMode.loop()</text>
+
+            <path d="M410 58 V86" stroke="#18181b" stroke-width="1.8"/>
+            <rect x="275" y="88" width="270" height="42" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+            <text x="410" y="114" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="12.5" font-weight="700">FSM Autónomo (decide qué sigue)</text>
+
+            <path d="M340 130 V155 H190 V168" stroke="#2563eb" stroke-width="1.6"/>
+            <path d="M480 130 V155 H620 V168" stroke="#16a34a" stroke-width="1.6"/>
+
+            <rect x="65" y="170" width="250" height="38" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="190" y="194" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="12" font-weight="600">follower.update() (Chasis)</text>
+
+            <rect x="495" y="170" width="250" height="38" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+            <text x="620" y="194" text-anchor="middle" fill="#166534" font-family="monospace" font-size="12" font-weight="600">robot.update() (Elevador + Garra)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. Diagrama de estados Autónomo -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Dibuja primero, programa después</p>
+        <h2>Pasos de nuestro Autónomo</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 225" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="34" width="165" height="52" rx="26" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+            <text x="102" y="64" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11.5" font-weight="700">SALIR_A_ANOTAR</text>
+
+            <path d="M185 60 H238" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="238,55 246,60 238,65" fill="#18181b"/>
+
+            <rect x="248" y="34" width="150" height="52" rx="26" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+            <text x="323" y="64" text-anchor="middle" fill="#166534" font-family="monospace" font-size="11.5" font-weight="700">SOLTAR_PIEZA</text>
+
+            <path d="M398 60 H452" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="452,55 460,60 452,65" fill="#18181b"/>
+
+            <rect x="462" y="34" width="165" height="52" rx="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="544" y="64" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="11.5" font-weight="700">IR_A_RECOLECTAR</text>
+
+            <path d="M627 60 H676" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="676,55 684,60 676,65" fill="#18181b"/>
+
+            <rect x="686" y="34" width="114" height="52" rx="26" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+            <text x="743" y="64" text-anchor="middle" fill="#166534" font-family="monospace" font-size="11.5" font-weight="700">RECOGER</text>
+
+            <path d="M743 86 V142 H648" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="650,137 642,142 650,147" fill="#18181b"/>
+
+            <rect x="462" y="116" width="178" height="52" rx="26" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+            <text x="551" y="146" text-anchor="middle" fill="#ea580c" font-family="monospace" font-size="11.5" font-weight="700">REGRESAR_A_ANOTAR</text>
+
+            <path d="M462 142 H408" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="410,137 402,142 410,147" fill="#18181b"/>
+
+            <rect x="248" y="116" width="152" height="52" rx="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="324" y="146" text-anchor="middle" fill="#1e40af" font-family="monospace" font-size="11.5" font-weight="700">ESTACIONAR</text>
+
+            <path d="M248 142 H152" stroke="#18181b" stroke-width="1.6"/>
+            <polygon points="154,137 146,142 154,147" fill="#18181b"/>
+
+            <rect x="46" y="116" width="98" height="52" rx="26" fill="#18181b"/>
+            <text x="95" y="146" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12" font-weight="700">FIN</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. Condiciones compuestas y timeouts -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Evitar que se atore</p>
+        <h2>Esperar dos cosas a la vez + tiempo límite</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Antes de soltar la pieza revisamos <strong>las dos cosas</strong>: que el chasis ya haya llegado <em>y</em> que el elevador esté arriba.</li>
+              <li>Siempre ponemos un <strong>tiempo límite (timeout)</strong> por si algo se traba: así el robot sigue adelante y no pierde todo el autónomo.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>TransicionSegura.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">boolean listoParaSoltar =
+    !follower.isBusy() && robot.elevador.estaEnObjetivo();
+
+boolean pasoDemasiadoTiempo = timerEstado.seconds() > 3.5;
+
+if (listoParaSoltar || pasoDemasiadoTiempo) {
+    robot.garra.abrir();
+    cambiarEstado(EstadoAuto.SOLTAR_PIEZA);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23. FSM Autónomo Parte 1 -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Código del Autónomo (1/2)</p>
+        <h2>Preparar todo en <code>init()</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>AutoBase.java (init)</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">public abstract class AutoBase extends OpMode {
+    private enum EstadoAuto {
+        SALIR_A_ANOTAR, SOLTAR_PIEZA, IR_A_RECOLECTAR, FIN
+    }
+
+    private final Alianza alianza;
+    private Robot robot;
+    private Follower follower;
+    private EstadoAuto estado = EstadoAuto.SALIR_A_ANOTAR;
+    private final ElapsedTime timerEstado = new ElapsedTime();
+    private PathChain irAAnotar, irARecoger;
+
+    protected AutoBase(Alianza alianza) { this.alianza = alianza; }
+
+    private void cambiarEstado(EstadoAuto nuevo) {
+        estado = nuevo;
+        timerEstado.reset();
+    }
+
+    @Override
+    public void init() {
+        robot = new Robot(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
+        construirTrayectorias(alianza);
+        follower.setStartingPose(poseInicio);
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. FSM Autónomo Parte 2 -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Código del Autónomo (2/2)</p>
+        <h2>El <code>switch</code> en <code>loop()</code></h2>
+        <div class="code-wrap code-sm">
+          <div class="code-header"><span>AutoBase.java (start y loop)</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">@Override
+public void start() {
+    cambiarEstado(EstadoAuto.SALIR_A_ANOTAR);
+    follower.followPath(irAAnotar, true);
+    robot.elevador.irA(PosicionElevador.ALTO);
+}
+
+@Override
+public void loop() {
+    switch (estado) {
+        case SALIR_A_ANOTAR:
+            if ((!follower.isBusy() && robot.elevador.estaEnObjetivo())
+                    || timerEstado.seconds() > 3.5) {
+                robot.garra.abrir();
+                cambiarEstado(EstadoAuto.SOLTAR_PIEZA);
+            }
+            break;
+
+        case SOLTAR_PIEZA:
+            if (robot.garra.estaAbierta() || timerEstado.seconds() > 0.6) {
+                robot.elevador.irA(PosicionElevador.REPOSO);
+                follower.followPath(irARecoger, true);
+                cambiarEstado(EstadoAuto.IR_A_RECOLECTAR);
+            }
+            break;
+
+        case IR_A_RECOLECTAR:
+            if (!follower.isBusy()) cambiarEstado(EstadoAuto.FIN);
+            break;
+
+        case FIN: break;
+    }
+
+    follower.update();
+    robot.update();
+    telemetry.addData("Estado", estado);
+    telemetry.update();
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 25. driveOrHold() en TeleOp -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">Ayuda para el piloto</p>
+        <h2>Usar <code>driveOrHold()</code> en TeleOp</h2>
+        <div class="grid-2">
+          <div>
+            <ul>
+              <li>Con <code>driveOrHold()</code> el piloto maneja normal con los joysticks, pero si presiona un botón el robot <strong>se queda firme en un punto o ángulo</strong>.</li>
+              <li>En cuanto el piloto vuelve a mover los joysticks, recupera el control sin que el código pelee contra él.</li>
+            </ul>
+          </div>
+          <div class="card card--muted">
+            <span class="card-tag card-tag--blue">¿Para qué sirve en partido?</span>
+            <ul>
+              <li>No dejar que otro robot te empuje mientras anotas.</li>
+              <li>Alinear rápido el ángulo del robot con un solo botón.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26. Snippet driveOrHold() -->
+    <section class="slide" data-section="4.3 FSM y TeleOp">
+      <div class="slide-inner">
+        <p class="eyebrow">En código</p>
+        <h2>Ejemplo de TeleOp con <code>driveOrHold()</code></h2>
+        <div class="code-wrap">
+          <div class="code-header"><span>TeleOpConPedro.java</span><button class="code-copy">Copiar</button></div>
+          <pre><code class="lang-java">@Override
+public void start() {
+    follower.startTeleopDrive();
+}
+
+@Override
+public void loop() {
+    // Si el piloto aprieta X, el robot se alinea y se sostiene
+    if (gamepad1.x) {
+        follower.holdPoint(poseAlineacion);
+    }
+
+    follower.setTeleOpMovementVectors(
+        -gamepad1.left_stick_y,
+        -gamepad1.left_stick_x,
+        -gamepad1.right_stick_x,
+        true
+    );
+
+    follower.driveOrHold(); // Confirmar nombre en tu Pedro 3.0.x
+    follower.update();
+    robot.update();
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 27. Separador 4.4 -->
+    <section class="slide slide--section" data-section="4.4 Proyecto Final">
+      <div class="slide-inner">
+        <span class="section-num">BLOQUE 4.4 · 2 HORAS</span>
+        <h1>Proyecto final en la cancha</h1>
+        <p class="lead">Hora de probar, ajustar y demostrar tu autónomo en ambas alianzas.</p>
+      </div>
+    </section>
+
+    <!-- 28. Herencia limpia para ambas alianzas -->
+    <section class="slide" data-section="4.4 Proyecto Final">
+      <div class="slide-inner">
+        <p class="eyebrow">Un solo código para las dos alianzas</p>
+        <h2><code>AutoRojo</code> y <code>AutoAzul</code> en 5 líneas</h2>
+        <div class="grid-2">
+          <div>
+            <p>Gracias a la <strong>herencia</strong> y al <strong>enum</strong> de la Sesión 1, toda la lógica vive en <code>AutoBase</code> y solo creas dos clases chiquitas para el menú de la Driver Station.</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><span>AutoRojo.java y AutoAzul.java</span><button class="code-copy">Copiar</button></div>
+            <pre><code class="lang-java">@Autonomous(name = "Auto · Alianza ROJA", group = "Competencia")
+public class AutoRojo extends AutoBase {
+    public AutoRojo() {
+        super(Alianza.ROJA);
+    }
+}
+
+@Autonomous(name = "Auto · Alianza AZUL", group = "Competencia")
+public class AutoAzul extends AutoBase {
+    public AutoAzul() {
+        super(Alianza.AZUL);
+    }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29. Protocolo de pruebas en cancha -->
+    <section class="slide" data-section="4.4 Proyecto Final">
+      <div class="slide-inner">
+        <p class="eyebrow">Cómo probar bien</p>
+        <h2>Trucos para que tu autónomo sea confiable</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag card-tag--accent">Al ajustar</span>
+            <ol>
+              <li>Pon siempre el robot en el <strong>mismo lugar exacto</strong> al empezar (usa una pared o una marca).</li>
+              <li>Cambia <strong>una sola cosa a la vez</strong> para saber qué funcionó.</li>
+              <li>Si sale bien <strong>3 veces seguidas</strong>, ya puedes confiar en esa ruta.</li>
+            </ol>
+          </div>
+          <div class="card card--good">
+            <span class="card-tag card-tag--good">Antes de terminar</span>
+            <ul>
+              <li>Revisa que acabe en menos de 30 segundos.</li>
+              <li>Asegúrate de que termine quieto en <code>FIN</code>.</li>
+              <li>Sube el código final y las constantes a Git.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30. Rúbrica del Proyecto Final -->
+    <section class="slide" data-section="4.4 Proyecto Final">
+      <div class="slide-inner">
+        <p class="eyebrow">Evaluación · 40%</p>
+        <h2>¿Qué revisamos en el Proyecto Final?</h2>
+        <table>
+          <thead><tr><th>Punto</th><th>Qué buscamos ver</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Puntos en cancha</strong></td><td>Anota de forma constante (3 pruebas seguidas) en alianza roja y azul.</td></tr>
+            <tr><td><strong>Pedro Pathing</strong></td><td>Pinpoint calibrado, rutas suaves y <code>Follower</code> bien usado.</td></tr>
+            <tr><td><strong>Orden del código</strong></td><td>Clase <code>Robot</code>, diagrama de estados, cero pausas bloqueantes y timeouts.</td></tr>
+            <tr><td><strong>Velocidad y cuidado</strong></td><td>Bulk Reads activos, <code>loop time</code> visible, límites de seguridad y Git ordenado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 31. Cierre del curso -->
+    <section class="slide slide--cover" data-section="Cierre">
+      <div class="slide-inner">
+        <p class="eyebrow">¡Lo lograste! · 4 sesiones completadas</p>
+        <h1>De Java en consola a un robot de competencia</h1>
+        <p class="lead">Ya tienes las bases que usan los mejores equipos de FTC: POO limpia, FSM sin pausas, PIDF propio, Bulk Reads y Pedro Pathing 3.0.x.</p>
+        <div class="cover-meta">
+          <span class="pill pill--accent">pedropathing.com</span>
+          <span class="pill">visualizer.pedropathing.com</span>
+          <span class="pill">gm0.org</span>
+          <span class="pill">github.com/Pedro-Pathing/Quickstart</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-prev" aria-label="Anterior">← Anterior</button>
+      <span class="slide-counter" id="slide-counter">1 / 31</span>
+      <button class="nav-btn" id="btn-next" aria-label="Siguiente">Siguiente →</button>
+    </div>
+    <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>G</kbd> índice · <kbd>F</kbd> pantalla completa · <kbd>T</kbd> modo proyector</span>
+    <div class="nav-controls">
+      <button class="nav-btn" id="btn-overview">Índice</button>
+      <button class="nav-btn" id="btn-fullscreen">Pantalla completa</button>
+    </div>
+  </footer>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>
